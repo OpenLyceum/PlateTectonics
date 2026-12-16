@@ -33,7 +33,7 @@
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, Vector2 } from "scenerystack/dot";
 import { FireListener, Node, type NodeOptions, Rectangle, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
+import { CORNER_RADII, FONTS } from "../../common/PlateTectonicsViewConstants.js";
 import { BoundaryLineNode } from "../../common/view/BoundaryLineNode.js";
 import { RangeLabelNode } from "../../common/view/RangeLabelNode.js";
 import type { SectionPlacement } from "../../common/view/SectionPlacement.js";
@@ -45,9 +45,9 @@ import { type BoundaryGeometry, boundaryGeometry, elevationAtX, restingGeometry 
 import type { PlateMotionModel } from "../model/PlateMotionModel.js";
 import type { PlateType } from "../model/PlateType.js";
 
-const FEATURE_FONT = new PhetFont(11);
-const EXTENT_FONT = new PhetFont(11);
-const DROP_FONT = new PhetFont(12);
+const FEATURE_FONT = FONTS.CAPTION;
+const EXTENT_FONT = FONTS.CAPTION;
+const DROP_FONT = FONTS.SMALL;
 
 /** Space between the drop-zone prompt and the edge of its backing, px. */
 const DROP_LABEL_X_PADDING = 6;
@@ -523,7 +523,9 @@ export class PlateMotionLabelsNode extends Node {
     if (armed) {
       // A wash rather than only a border colour change, so the highlight is visible in
       // peripheral vision while the pointer is somewhere else entirely.
-      visuals.addChild(new Rectangle(zoneBounds, { fill: color, opacity: hovered ? 0.3 : 0.14, cornerRadius: 4 }));
+      visuals.addChild(
+        new Rectangle(zoneBounds, { fill: color, opacity: hovered ? 0.3 : 0.14, cornerRadius: CORNER_RADII.DROP_ZONE }),
+      );
     }
 
     // The outline is drawn while the side is still waiting for something, or while a
@@ -536,7 +538,7 @@ export class PlateMotionLabelsNode extends Node {
           stroke: color,
           lineWidth: hovered ? 4 : armed ? 3 : 2,
           lineDash: [8, 6],
-          cornerRadius: 4,
+          cornerRadius: CORNER_RADII.DROP_ZONE,
         }),
       );
     }
@@ -555,7 +557,7 @@ export class PlateMotionLabelsNode extends Node {
         new Rectangle(text.bounds.dilatedXY(DROP_LABEL_X_PADDING, DROP_LABEL_Y_PADDING), {
           fill: PlateTectonicsColors.panelBackgroundColorProperty,
           opacity: 0.85,
-          cornerRadius: 4,
+          cornerRadius: CORNER_RADII.DROP_ZONE,
         }),
       );
       visuals.addChild(text);

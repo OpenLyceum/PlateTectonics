@@ -16,16 +16,16 @@
 
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { type Node, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import { PlateTectonicsPanel, type PlateTectonicsPanelOptions } from "../../common/PlateTectonicsPanel.js";
+import { FONTS, SPACING } from "../../common/PlateTectonicsViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { CONTROL_PANEL_WIDTH } from "../../PlateTectonicsConstants.js";
 import type { PlateMotionModel } from "../model/PlateMotionModel.js";
 
-const TITLE_FONT = new PhetFont({ size: 14, weight: "bold" });
-const LABEL_FONT = new PhetFont(13);
+const TITLE_FONT = FONTS.PANEL_TITLE;
+const LABEL_FONT = FONTS.LABEL;
 
 export type PlayModeControlOptions = PlateTectonicsPanelOptions;
 
@@ -54,7 +54,7 @@ export class PlayModeControl extends PlateTectonicsPanel {
         { value: true, createNode: () => label(motion.manualStringProperty) },
       ],
       {
-        spacing: 4,
+        spacing: SPACING.RADIO_GROUP,
         radioButtonOptions: {
           radius: 7,
           selectedColor: PlateTectonicsColors.accentColorProperty,
@@ -67,7 +67,7 @@ export class PlayModeControl extends PlateTectonicsPanel {
     );
 
     const content = new VBox({
-      spacing: 8,
+      spacing: SPACING.PANEL_ROW,
       align: "left",
       children: [
         new Text(motion.motionModeStringProperty, {

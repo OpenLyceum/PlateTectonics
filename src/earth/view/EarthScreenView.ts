@@ -26,7 +26,7 @@
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { Circle, Node, Rectangle, Text } from "scenerystack/scenery";
-import { PhetFont, PlusMinusZoomButtonGroup, ResetAllButton } from "scenerystack/scenery-phet";
+import { PlusMinusZoomButtonGroup, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { attachGlobeRotation } from "../../common/attachGlobeRotation.js";
 import { attachMapNavigation } from "../../common/attachMapNavigation.js";
@@ -37,6 +37,7 @@ import {
   FLAT_RECTANGULAR_BUTTON_OPTIONS,
   FLAT_RESET_ALL_BUTTON_OPTIONS,
 } from "../../common/PlateTectonicsButtonOptions.js";
+import { CORNER_RADII, FONTS, MARGINS, SPACING } from "../../common/PlateTectonicsViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { MAP_VIEW_BOUNDS, PANEL_SPACING, SCREEN_VIEW_MARGIN } from "../../PlateTectonicsConstants.js";
@@ -50,7 +51,7 @@ import { MapLegendNode } from "./MapLegendNode.js";
 import { PlateOverlayNode } from "./PlateOverlayNode.js";
 import { ViewControlPanel } from "./ViewControlPanel.js";
 
-const TITLE_FONT = new PhetFont({ size: 17, weight: "bold" });
+const TITLE_FONT = FONTS.SCREEN_TITLE;
 
 export type EarthScreenViewOptions = ScreenViewOptions;
 
@@ -125,21 +126,21 @@ export class EarthScreenView extends ScreenView {
     const viewportFrame = new Rectangle(MAP_VIEW_BOUNDS, {
       stroke: PlateTectonicsColors.mapFrameColorProperty,
       lineWidth: 1.5,
-      cornerRadius: 2,
+      cornerRadius: CORNER_RADII.SWATCH,
     });
 
     // Zoom sits in the corner of the map it acts on, the way it does on any map, and
     // over the Southern Ocean rather than over anything worth looking at.
     const mapZoomButtons = new PlusMinusZoomButtonGroup(this.mapProjection.zoomLevelProperty, {
       orientation: "horizontal",
-      spacing: 4,
+      spacing: SPACING.RADIO_GROUP,
       buttonOptions: {
         ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
         baseColor: PlateTectonicsColors.controlSurfaceColorProperty,
         stroke: PlateTectonicsColors.panelBorderColorProperty,
-        cornerRadius: 3,
-        xMargin: 7,
-        yMargin: 7,
+        cornerRadius: CORNER_RADII.BUTTON,
+        xMargin: MARGINS.ZOOM_BUTTON,
+        yMargin: MARGINS.ZOOM_BUTTON,
       },
       iconOptions: { fill: PlateTectonicsColors.controlSurfaceTextColorProperty },
       accessibleNameZoomIn: a11y.zoomInStringProperty,

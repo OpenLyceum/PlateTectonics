@@ -40,8 +40,9 @@ import type { TReadOnlyProperty } from "scenerystack/axon";
 import { type Bounds2, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Node, type NodeOptions, Path, type TColor, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
+import type { PhetFont } from "scenerystack/scenery-phet";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
+import { FONTS } from "../PlateTectonicsViewConstants.js";
 import type { SectionPlacement } from "./SectionPlacement.js";
 
 /** Half-width of the crossbar at each end of a range, view pixels. */
@@ -57,7 +58,7 @@ const COLLAPSED_HORIZONTAL = 20;
 /** Gap between the end of the leader line and the name it points to, view pixels. */
 const COLLAPSED_LABEL_GAP = 4;
 
-const DEFAULT_FONT = new PhetFont(12);
+const DEFAULT_FONT = FONTS.SMALL;
 
 /** Where the pieces of one range label go, in view pixels. */
 export type RangeLabelLayout = {

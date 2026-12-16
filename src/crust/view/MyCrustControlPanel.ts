@@ -14,18 +14,18 @@ import { DerivedStringProperty, type TReadOnlyProperty } from "scenerystack/axon
 import { Dimension2, Range, toFixed } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { Node, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { HSlider } from "scenerystack/sun";
 import { PlateTectonicsPanel, type PlateTectonicsPanelOptions } from "../../common/PlateTectonicsPanel.js";
+import { FONTS, SPACING } from "../../common/PlateTectonicsViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { CONTROL_PANEL_WIDTH, MY_CRUST_THICKNESS_RANGE_M } from "../../PlateTectonicsConstants.js";
 import type { CrustModel } from "../model/CrustModel.js";
 
-const TITLE_FONT = new PhetFont({ size: 14, weight: "bold" });
-const LABEL_FONT = new PhetFont(13);
-const END_LABEL_FONT = new PhetFont(11);
-const READOUT_FONT = new PhetFont(12);
+const TITLE_FONT = FONTS.PANEL_TITLE;
+const LABEL_FONT = FONTS.LABEL;
+const END_LABEL_FONT = FONTS.CAPTION;
+const READOUT_FONT = FONTS.SMALL;
 
 const SLIDER_WIDTH = CONTROL_PANEL_WIDTH - 40;
 const SLIDER_TRACK_SIZE = new Dimension2(SLIDER_WIDTH, 4);
@@ -70,7 +70,7 @@ export class MyCrustControlPanel extends PlateTectonicsPanel {
       highText: TReadOnlyProperty<string>,
     ): VBox =>
       new VBox({
-        spacing: 2,
+        spacing: SPACING.TIGHT,
         align: "left",
         children: [
           label(titleText),
@@ -139,7 +139,7 @@ export class MyCrustControlPanel extends PlateTectonicsPanel {
       });
 
     const content = new VBox({
-      spacing: 10,
+      spacing: SPACING.PANEL_SECTION,
       align: "left",
       children: [
         label(crust.myCrustStringProperty, TITLE_FONT),
@@ -162,7 +162,7 @@ export class MyCrustControlPanel extends PlateTectonicsPanel {
           crust.thickStringProperty,
         ),
         new VBox({
-          spacing: 1,
+          spacing: SPACING.HAIRLINE,
           align: "left",
           children: [
             readout(thicknessReadoutProperty),

@@ -14,12 +14,12 @@
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, LinearGradient, type Node, Rectangle, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import type { ColorMode } from "../model/ColorMode.js";
+import { CORNER_RADII, FONTS, SPACING } from "../PlateTectonicsViewConstants.js";
 
-const LABEL_FONT = new PhetFont(11);
+const LABEL_FONT = FONTS.CAPTION;
 const RAMP_WIDTH = 128;
 const RAMP_HEIGHT = 12;
 
@@ -37,7 +37,7 @@ export class MaterialLegendNode extends HBox {
     const ramp = new Rectangle(0, 0, RAMP_WIDTH, RAMP_HEIGHT, {
       stroke: PlateTectonicsColors.panelBorderColorProperty,
       lineWidth: 0.5,
-      cornerRadius: 2,
+      cornerRadius: CORNER_RADII.SWATCH,
     });
 
     const rampFillProperty = new DerivedProperty(
@@ -78,7 +78,7 @@ export class MaterialLegendNode extends HBox {
     });
 
     const options = optionize<MaterialLegendNodeOptions, EmptySelfOptions, MaterialLegendNodeOptions>()(
-      { spacing: 8, align: "center", children: [lowLabel, ramp, highLabel] as Node[] },
+      { spacing: SPACING.PANEL_ROW, align: "center", children: [lowLabel, ramp, highLabel] as Node[] },
       providedOptions,
     );
     super(options);

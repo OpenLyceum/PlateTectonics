@@ -10,6 +10,7 @@
 import { Shape } from "scenerystack/kite";
 import { Circle, Line, LinearGradient, Node, Path, Rectangle } from "scenerystack/scenery";
 import { ArrowNode } from "scenerystack/scenery-phet";
+import { CORNER_RADII } from "../../common/PlateTectonicsViewConstants.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 
 /** Every symbol the legend and the layer checkboxes can show. */
@@ -120,7 +121,7 @@ export function createLegendSwatch(kind: SwatchKind): Node {
           (gradient, color, index) => gradient.addColorStop(RELIEF_RAMP_STOPS[index] as number, color),
           new LinearGradient(0, 0, SWATCH_WIDTH, 0),
         ),
-        cornerRadius: 2,
+        cornerRadius: CORNER_RADII.SWATCH,
       });
 
     case "seafloorAge":
@@ -132,7 +133,7 @@ export function createLegendSwatch(kind: SwatchKind): Node {
           (gradient, color, index, stops) => gradient.addColorStop(index / (stops.length - 1), color),
           new LinearGradient(0, 0, SWATCH_WIDTH, 0),
         ),
-        cornerRadius: 2,
+        cornerRadius: CORNER_RADII.SWATCH,
       });
 
     default:

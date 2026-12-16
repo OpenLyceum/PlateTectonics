@@ -7,9 +7,9 @@
  */
 
 import { Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox } from "scenerystack/sun";
 import type { Tandem } from "scenerystack/tandem";
+import { FONTS, SPACING } from "../common/PlateTectonicsViewConstants.js";
 import { StringManager } from "../i18n/StringManager.js";
 import PlateTectonicsColors from "../PlateTectonicsColors.js";
 import PlateTectonicsNamespace from "../PlateTectonicsNamespace.js";
@@ -23,27 +23,27 @@ export class PlateTectonicsPreferencesNode extends VBox {
     // colors (readable on white in both default and projector profiles), not textColorProperty
     // (which is near-white in default mode and would be invisible on the white dialog).
     const header = new Text(prefStrings.titleStringProperty, {
-      font: new PhetFont({ size: 18, weight: "bold" }),
+      font: FONTS.PREFERENCES_TITLE,
       fill: PlateTectonicsColors.controlSurfaceTextColorProperty,
     });
 
     const showPlateLabelsCheckbox = new Checkbox(
       preferencesModel.showPlateLabelsProperty,
       new Text(prefStrings.showPlateLabelsStringProperty, {
-        font: new PhetFont(14),
+        font: FONTS.BODY,
         fill: PlateTectonicsColors.controlSurfaceTextColorProperty,
       }),
       {
         checkboxColor: PlateTectonicsColors.controlSurfaceTextColorProperty,
         checkboxColorBackground: PlateTectonicsColors.controlSurfaceColorProperty,
-        spacing: 8,
+        spacing: SPACING.PANEL_ROW,
         ...(tandem && { tandem: tandem.createTandem("showPlateLabelsCheckbox") }),
       },
     );
 
     super({
       align: "left",
-      spacing: 12,
+      spacing: SPACING.PREFERENCES,
       children: [header, showPlateLabelsCheckbox],
     });
   }

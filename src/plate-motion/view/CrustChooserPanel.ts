@@ -40,18 +40,19 @@ import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import type { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, Node, PressListener, Rectangle, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { RectangularPushButton } from "scenerystack/sun";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../../common/PlateTectonicsButtonOptions.js";
 import { PlateTectonicsPanel, type PlateTectonicsPanelOptions } from "../../common/PlateTectonicsPanel.js";
+import { CORNER_RADII, FONTS, SPACING } from "../../common/PlateTectonicsViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
+import { PANEL_CORNER_RADIUS } from "../../PlateTectonicsConstants.js";
 import type { Side } from "../model/BoundaryRules.js";
 import type { PlateMotionModel } from "../model/PlateMotionModel.js";
 import { PLATE_TYPES, type PlateType } from "../model/PlateType.js";
 
-const TITLE_FONT = new PhetFont({ size: 13, weight: "bold" });
-const PIECE_FONT = new PhetFont(12);
+const TITLE_FONT = FONTS.SUBHEADING;
+const PIECE_FONT = FONTS.SMALL;
 
 /** Size of the swatch on each crust piece, view pixels. */
 const SWATCH_WIDTH = 22;
@@ -100,7 +101,7 @@ function colorProperty(type: PlateType): typeof PlateTectonicsColors.continental
 /** A swatch of the crust and its name — what a piece looks like, in the panel and in hand. */
 function pieceContent(type: PlateType): Node {
   return new HBox({
-    spacing: 6,
+    spacing: SPACING.CONTROL_ROW,
     children: [
       new Rectangle(0, 0, SWATCH_WIDTH, SWATCH_HEIGHT, {
         fill: colorProperty(type),
@@ -162,7 +163,7 @@ export class CrustChooserPanel extends PlateTectonicsPanel {
       const highlight = new Rectangle(button.bounds.dilated(3), {
         stroke: PlateTectonicsColors.dropZoneActiveColorProperty,
         lineWidth: 3,
-        cornerRadius: 6,
+        cornerRadius: PANEL_CORNER_RADIUS,
         visibleProperty: armedHereProperty,
       });
 
@@ -176,7 +177,7 @@ export class CrustChooserPanel extends PlateTectonicsPanel {
     });
 
     const content = new VBox({
-      spacing: 6,
+      spacing: SPACING.CONTROL_ROW,
       align: "left",
       children: [
         new Text(motion.chooseCrustStringProperty, {
@@ -184,7 +185,7 @@ export class CrustChooserPanel extends PlateTectonicsPanel {
           fill: PlateTectonicsColors.textColorProperty,
           maxWidth: 200,
         }),
-        new HBox({ spacing: 6, children: buttons.map((entry) => entry.piece) }),
+        new HBox({ spacing: SPACING.CONTROL_ROW, children: buttons.map((entry) => entry.piece) }),
       ],
     });
 
@@ -331,7 +332,7 @@ export class CrustChooserPanel extends PlateTectonicsPanel {
       fill: PlateTectonicsColors.controlSurfaceColorProperty,
       stroke: PlateTectonicsColors.dropZoneActiveColorProperty,
       lineWidth: 2,
-      cornerRadius: 4,
+      cornerRadius: CORNER_RADII.DROP_ZONE,
     });
     return new Node({ children: [card, content], opacity: 0.9, pickable: false });
   }

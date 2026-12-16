@@ -32,8 +32,8 @@ import { Multilink } from "scenerystack/axon";
 import { type Bounds2, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Node, type NodeOptions, Path, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import type { EARTH_LAYERS } from "../../common/model/EarthStructure.js";
+import { FONTS } from "../../common/PlateTectonicsViewConstants.js";
 import { RangeLabelNode } from "../../common/view/RangeLabelNode.js";
 import type { SectionPlacement } from "../../common/view/SectionPlacement.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -46,9 +46,9 @@ import {
 } from "../../PlateTectonicsConstants.js";
 import type { CrustModel, CrustZoom } from "../model/CrustModel.js";
 
-const BLOCK_LABEL_FONT = new PhetFont({ size: 12, weight: "bold" });
-const LAYER_LABEL_FONT = new PhetFont(12);
-const SEA_LEVEL_FONT = new PhetFont(10);
+const BLOCK_LABEL_FONT = FONTS.SMALL_BOLD;
+const LAYER_LABEL_FONT = FONTS.SMALL;
+const SEA_LEVEL_FONT = FONTS.MICRO_LABEL;
 
 /** Gap between a block label and the surface it names, view pixels. */
 const BLOCK_LABEL_MARGIN = 6;

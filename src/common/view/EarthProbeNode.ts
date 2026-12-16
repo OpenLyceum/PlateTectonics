@@ -21,13 +21,13 @@ import type { Bounds2, Vector2 } from "scenerystack/dot";
 import { roundSymmetric } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { Circle, DragListener, KeyboardListener, Node, type NodeOptions, Path, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { PANEL_CORNER_RADIUS } from "../../PlateTectonicsConstants.js";
 import { PlateTectonicsPanel } from "../PlateTectonicsPanel.js";
+import { FONTS, MARGINS, SPACING } from "../PlateTectonicsViewConstants.js";
 
-const READOUT_FONT = new PhetFont(11);
+const READOUT_FONT = FONTS.CAPTION;
 
 /** Radius of the probe's tip, view pixels. */
 const TIP_RADIUS = 5;
@@ -132,13 +132,16 @@ export class EarthProbeNode extends Node {
     );
     const density = readoutLine(material.probeDensityStringProperty, densityAt);
 
-    const readout = new PlateTectonicsPanel(new VBox({ children: [temperature.text, density.text], spacing: 1 }), {
-      fill: PlateTectonicsColors.controlSurfaceColorProperty,
-      stroke: PlateTectonicsColors.panelBorderColorProperty,
-      cornerRadius: PANEL_CORNER_RADIUS,
-      xMargin: 6,
-      yMargin: 4,
-    });
+    const readout = new PlateTectonicsPanel(
+      new VBox({ children: [temperature.text, density.text], spacing: SPACING.HAIRLINE }),
+      {
+        fill: PlateTectonicsColors.controlSurfaceColorProperty,
+        stroke: PlateTectonicsColors.panelBorderColorProperty,
+        cornerRadius: PANEL_CORNER_RADIUS,
+        xMargin: MARGINS.PROBE_X,
+        yMargin: MARGINS.PROBE_Y,
+      },
+    );
 
     this.children = [readout, crosshair, tip];
 

@@ -30,6 +30,7 @@ import type { Node } from "scenerystack/scenery";
 import { Panel, type PanelOptions } from "scenerystack/sun";
 import PlateTectonicsColors from "../PlateTectonicsColors.js";
 import { PANEL_CORNER_RADIUS } from "../PlateTectonicsConstants.js";
+import { MARGINS } from "./PlateTectonicsViewConstants.js";
 
 export type PlateTectonicsPanelOptions = PanelOptions;
 
@@ -40,8 +41,8 @@ export class PlateTectonicsPanel extends Panel {
         fill: PlateTectonicsColors.panelBackgroundColorProperty,
         stroke: PlateTectonicsColors.panelBorderColorProperty,
         cornerRadius: PANEL_CORNER_RADIUS,
-        xMargin: 12,
-        yMargin: 10,
+        xMargin: MARGINS.PANEL_X,
+        yMargin: MARGINS.PANEL_Y,
       },
       providedOptions,
     );

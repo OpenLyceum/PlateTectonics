@@ -22,7 +22,7 @@ import { DerivedProperty, DerivedStringProperty, type TReadOnlyProperty } from "
 import { Dimension2, toFixed } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, type Node, Text, VBox } from "scenerystack/scenery";
-import { PhetFont, PlayPauseButton, StepForwardButton } from "scenerystack/scenery-phet";
+import { PlayPauseButton, StepForwardButton } from "scenerystack/scenery-phet";
 import { HSlider, RectangularPushButton } from "scenerystack/sun";
 import {
   FLAT_BUTTON_APPEARANCE_OPTIONS,
@@ -30,14 +30,15 @@ import {
   LIGHT_SURFACE_TEXT_FILL,
 } from "../../common/PlateTectonicsButtonOptions.js";
 import { PlateTectonicsPanel, type PlateTectonicsPanelOptions } from "../../common/PlateTectonicsPanel.js";
+import { FONTS, SPACING } from "../../common/PlateTectonicsViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { CONTROL_PANEL_WIDTH, PLATE_MOTION_SPEED_RANGE } from "../../PlateTectonicsConstants.js";
 import type { PlateMotionModel } from "../model/PlateMotionModel.js";
 
-const TITLE_FONT = new PhetFont({ size: 14, weight: "bold" });
-const LABEL_FONT = new PhetFont(12);
-const READOUT_FONT = new PhetFont({ size: 13, weight: "bold" });
+const TITLE_FONT = FONTS.PANEL_TITLE;
+const LABEL_FONT = FONTS.SMALL;
+const READOUT_FONT = FONTS.SUBHEADING;
 
 const SLIDER_WIDTH = CONTROL_PANEL_WIDTH - 50;
 const SLIDER_TRACK_SIZE = new Dimension2(SLIDER_WIDTH, 4);
@@ -139,7 +140,7 @@ export class PlateMotionTimeControlPanel extends PlateTectonicsPanel {
       new Text(text, { font: LABEL_FONT, fill: PlateTectonicsColors.secondaryTextColorProperty, maxWidth: 70 });
 
     const content = new VBox({
-      spacing: 8,
+      spacing: SPACING.PANEL_ROW,
       align: "left",
       children: [
         new Text(motion.timeStringProperty, {
@@ -153,13 +154,13 @@ export class PlateMotionTimeControlPanel extends PlateTectonicsPanel {
           maxWidth: CONTROL_PANEL_WIDTH - 30,
         }),
         new VBox({
-          spacing: 8,
+          spacing: SPACING.PANEL_ROW,
           align: "left",
           visibleProperty: automaticProperty,
           children: [
-            new HBox({ spacing: 10, align: "center", children: [playPauseButton, stepButton] }),
+            new HBox({ spacing: SPACING.PANEL_SECTION, align: "center", children: [playPauseButton, stepButton] }),
             new VBox({
-              spacing: 2,
+              spacing: SPACING.TIGHT,
               align: "left",
               children: [
                 new Text(motion.speedStringProperty, {
@@ -176,7 +177,7 @@ export class PlateMotionTimeControlPanel extends PlateTectonicsPanel {
             }),
           ],
         }),
-        new HBox({ spacing: 6, children: [rewindButton, newCrustButton] }),
+        new HBox({ spacing: SPACING.CONTROL_ROW, children: [rewindButton, newCrustButton] }),
       ],
     });
 

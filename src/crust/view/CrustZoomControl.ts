@@ -18,15 +18,15 @@
 import type { Property, TReadOnlyProperty } from "scenerystack/axon";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, type Node, Text } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { HorizontalAquaRadioButtonGroup } from "scenerystack/sun";
 import { PlateTectonicsPanel, type PlateTectonicsPanelOptions } from "../../common/PlateTectonicsPanel.js";
+import { FONTS, MARGINS, SPACING } from "../../common/PlateTectonicsViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import type { CrustZoom } from "../model/CrustModel.js";
 
-const TITLE_FONT = new PhetFont({ size: 14, weight: "bold" });
-const LABEL_FONT = new PhetFont(13);
+const TITLE_FONT = FONTS.PANEL_TITLE;
+const LABEL_FONT = FONTS.LABEL;
 
 /** Widest any one label may grow before it is scaled down, px. */
 const LABEL_MAX_WIDTH = 140;
@@ -57,7 +57,7 @@ export class CrustZoomControl extends PlateTectonicsPanel {
         { value: "earth", createNode: () => label(crust.zoomEarthStringProperty) },
       ],
       {
-        spacing: 14,
+        spacing: SPACING.HORIZONTAL_GROUP,
         radioButtonOptions: {
           radius: 7,
           selectedColor: PlateTectonicsColors.accentColorProperty,
@@ -70,7 +70,7 @@ export class CrustZoomControl extends PlateTectonicsPanel {
     );
 
     const content = new HBox({
-      spacing: 14,
+      spacing: SPACING.HORIZONTAL_GROUP,
       align: "center",
       children: [
         new Text(crust.zoomStringProperty, {
@@ -83,7 +83,7 @@ export class CrustZoomControl extends PlateTectonicsPanel {
     });
 
     const options = optionize<CrustZoomControlOptions, EmptySelfOptions, PlateTectonicsPanelOptions>()(
-      { yMargin: 7 },
+      { yMargin: MARGINS.ZOOM_BUTTON },
       providedOptions,
     );
     super(content, options);

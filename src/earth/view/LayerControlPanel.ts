@@ -14,9 +14,9 @@
 import type { TReadOnlyProperty } from "scenerystack/axon";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, type Node, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import { PlateTectonicsPanel, type PlateTectonicsPanelOptions } from "../../common/PlateTectonicsPanel.js";
+import { FONTS, MARGINS, SPACING } from "../../common/PlateTectonicsViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { CONTROL_PANEL_WIDTH } from "../../PlateTectonicsConstants.js";
@@ -24,11 +24,11 @@ import type { EarthModel } from "../model/EarthModel.js";
 import type { EarthquakeDepthFilter } from "../model/EarthquakeDepthFilter.js";
 import { createLegendSwatch } from "./LegendSwatches.js";
 
-const LABEL_FONT = new PhetFont(13);
-const TITLE_FONT = new PhetFont({ size: 14, weight: "bold" });
+const LABEL_FONT = FONTS.LABEL;
+const TITLE_FONT = FONTS.PANEL_TITLE;
 
 /** Panel margin on each side, px — what the content has to leave of the fixed width. */
-const X_MARGIN = 12;
+const X_MARGIN = MARGINS.PANEL_X;
 
 /** Widest a title may be: the panel's width less its margins. */
 const TITLE_MAX_WIDTH = CONTROL_PANEL_WIDTH - 2 * X_MARGIN;
@@ -100,7 +100,7 @@ export class LayerControlPanel extends PlateTectonicsPanel {
         new Checkbox(
           entry.property,
           new HBox({
-            spacing: 6,
+            spacing: SPACING.CONTROL_ROW,
             maxWidth: ROW_MAX_WIDTH,
             children: [
               entry.swatch,
@@ -112,7 +112,7 @@ export class LayerControlPanel extends PlateTectonicsPanel {
             checkboxColor: PlateTectonicsColors.textColorProperty,
             checkboxColorBackground: PlateTectonicsColors.panelBackgroundColorProperty,
             boxWidth: 15,
-            spacing: 7,
+            spacing: SPACING.SECTION_TIGHT,
             accessibleName: entry.accessibleName,
           },
         ),
@@ -130,7 +130,7 @@ export class LayerControlPanel extends PlateTectonicsPanel {
         { value: "deep", createNode: () => depthLabel(depthStrings.deepStringProperty, "deep") },
       ],
       {
-        spacing: 4,
+        spacing: SPACING.RADIO_GROUP,
         radioButtonOptions: {
           radius: 7,
           selectedColor: PlateTectonicsColors.accentColorProperty,
@@ -151,14 +151,14 @@ export class LayerControlPanel extends PlateTectonicsPanel {
     // selector inside the ScreenView's height.
     const content = new VBox({
       align: "left",
-      spacing: 7,
+      spacing: SPACING.SECTION_TIGHT,
       children: [
         new Text(layerStrings.titleStringProperty, {
           font: TITLE_FONT,
           fill: PlateTectonicsColors.textColorProperty,
           maxWidth: TITLE_MAX_WIDTH,
         }),
-        new VBox({ align: "left", spacing: 5, children: checkboxes }),
+        new VBox({ align: "left", spacing: SPACING.COMPACT_LIST, children: checkboxes }),
         new Text(depthStrings.titleStringProperty, {
           font: TITLE_FONT,
           fill: PlateTectonicsColors.textColorProperty,
@@ -169,7 +169,7 @@ export class LayerControlPanel extends PlateTectonicsPanel {
     });
 
     const options = optionize<LayerControlPanelOptions, EmptySelfOptions, PlateTectonicsPanelOptions>()(
-      { minWidth: CONTROL_PANEL_WIDTH, align: "left", xMargin: X_MARGIN, yMargin: 8 },
+      { minWidth: CONTROL_PANEL_WIDTH, align: "left", xMargin: X_MARGIN, yMargin: MARGINS.LAYER_PANEL_Y },
       providedOptions,
     );
     super(content, options);
@@ -182,5 +182,5 @@ export class LayerControlPanel extends PlateTectonicsPanel {
 function depthLabel(labelProperty: TReadOnlyProperty<string>, band: "all" | "shallow" | "intermediate" | "deep"): Node {
   const text = new Text(labelProperty, { font: LABEL_FONT, fill: PlateTectonicsColors.textColorProperty });
   const swatch = createLegendSwatch(band === "all" ? "allDepths" : band);
-  return new HBox({ spacing: 6, maxWidth: ROW_MAX_WIDTH, children: [swatch, text] });
+  return new HBox({ spacing: SPACING.CONTROL_ROW, maxWidth: ROW_MAX_WIDTH, children: [swatch, text] });
 }

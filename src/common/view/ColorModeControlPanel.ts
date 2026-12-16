@@ -14,7 +14,6 @@ import { DerivedProperty, type Property, type TReadOnlyProperty } from "scenerys
 import { Dimension2, toFixedNumber } from "scenerystack/dot";
 import { combineOptions } from "scenerystack/phet-core";
 import { HBox, type Node, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { Checkbox, HSlider, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
@@ -22,9 +21,10 @@ import { CONTROL_PANEL_WIDTH, VERTICAL_EXAGGERATION_RANGE } from "../../PlateTec
 import type { ColorMode } from "../model/ColorMode.js";
 import type { SectionViewMode, SectionViewModel } from "../model/SectionViewModel.js";
 import { PlateTectonicsPanel, type PlateTectonicsPanelOptions } from "../PlateTectonicsPanel.js";
+import { FONTS, SPACING } from "../PlateTectonicsViewConstants.js";
 
-const TITLE_FONT = new PhetFont({ size: 14, weight: "bold" });
-const LABEL_FONT = new PhetFont(13);
+const TITLE_FONT = FONTS.PANEL_TITLE;
+const LABEL_FONT = FONTS.LABEL;
 
 /** Matches the sliders on the Crust screen's own panel, so the column reads as one. */
 const SLIDER_TRACK_SIZE = new Dimension2(CONTROL_PANEL_WIDTH - 40, 4);
@@ -87,7 +87,7 @@ export class ColorModeControlPanel extends PlateTectonicsPanel {
         { value: "both", createNode: () => label(material.bothStringProperty) },
       ],
       {
-        spacing: 4,
+        spacing: SPACING.RADIO_GROUP,
         radioButtonOptions: {
           radius: 7,
           selectedColor: PlateTectonicsColors.accentColorProperty,
@@ -144,7 +144,7 @@ export class ColorModeControlPanel extends PlateTectonicsPanel {
           { value: "flat", createNode: () => label(material.flatViewStringProperty) },
         ],
         {
-          spacing: 4,
+          spacing: SPACING.RADIO_GROUP,
           radioButtonOptions: {
             radius: 7,
             selectedColor: PlateTectonicsColors.accentColorProperty,
@@ -194,10 +194,10 @@ export class ColorModeControlPanel extends PlateTectonicsPanel {
         viewRadioButtons,
         new VBox({
           align: "left",
-          spacing: 2,
+          spacing: SPACING.TIGHT,
           children: [
             new HBox({
-              spacing: 6,
+              spacing: SPACING.CONTROL_ROW,
               children: [label(material.verticalExaggerationStringProperty), exaggerationReadout],
             }),
             exaggerationSlider,
@@ -208,7 +208,7 @@ export class ColorModeControlPanel extends PlateTectonicsPanel {
       focusOrder.push(viewRadioButtons, exaggerationSlider);
     }
 
-    super(new VBox({ children, spacing: 8, align: "left" }), options);
+    super(new VBox({ children, spacing: SPACING.PANEL_ROW, align: "left" }), options);
     this.focusOrder = focusOrder;
   }
 }

@@ -13,17 +13,17 @@
 
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { type Node, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { ABSwitch } from "scenerystack/sun";
 import { PlateTectonicsPanel, type PlateTectonicsPanelOptions } from "../../common/PlateTectonicsPanel.js";
+import { FONTS, SPACING } from "../../common/PlateTectonicsViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { CONTROL_PANEL_WIDTH } from "../../PlateTectonicsConstants.js";
 import type { EarthModel } from "../model/EarthModel.js";
 
-const TITLE_FONT = new PhetFont({ size: 14, weight: "bold" });
-const LABEL_FONT = new PhetFont(13);
-const HINT_FONT = new PhetFont(11);
+const TITLE_FONT = FONTS.PANEL_TITLE;
+const LABEL_FONT = FONTS.LABEL;
+const HINT_FONT = FONTS.CAPTION;
 
 /** Keeps the two switch labels from stretching the control column over the map. */
 const LABEL_MAX_WIDTH = (CONTROL_PANEL_WIDTH - 90) / 2;
@@ -55,7 +55,7 @@ export class ViewControlPanel extends PlateTectonicsPanel {
       true,
       switchLabel(viewStrings.globeStringProperty),
       {
-        spacing: 8,
+        spacing: SPACING.PANEL_ROW,
         toggleSwitchOptions: {
           thumbFill: PlateTectonicsColors.controlSurfaceColorProperty,
           trackFillLeft: PlateTectonicsColors.panelBorderColorProperty,
@@ -82,7 +82,7 @@ export class ViewControlPanel extends PlateTectonicsPanel {
     });
 
     const content = new VBox({
-      spacing: 6,
+      spacing: SPACING.CONTROL_ROW,
       align: "left",
       children: [
         new Text(viewStrings.titleStringProperty, {

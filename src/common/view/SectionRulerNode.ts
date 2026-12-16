@@ -43,12 +43,13 @@
 import type { Property, TReadOnlyProperty } from "scenerystack/axon";
 import { type Bounds2, Matrix3, roundSymmetric, Vector2 } from "scenerystack/dot";
 import { DragListener, KeyboardListener, Node, type NodeOptions } from "scenerystack/scenery";
-import { PhetFont, RulerNode } from "scenerystack/scenery-phet";
+import { RulerNode } from "scenerystack/scenery-phet";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
+import { FONTS } from "../PlateTectonicsViewConstants.js";
 import type { SectionPlacement } from "./SectionPlacement.js";
 
-const TICK_FONT = new PhetFont(9);
-const UNITS_FONT = new PhetFont(9);
+const TICK_FONT = FONTS.RULER_TICK;
+const UNITS_FONT = FONTS.RULER_TICK;
 
 /** Height of the ruler's body, view pixels. */
 const RULER_HEIGHT = 26;

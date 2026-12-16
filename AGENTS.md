@@ -32,6 +32,7 @@ Forked from [SceneryStackTemplate](https://github.com/OpenLyceum/SceneryStackTem
 |---|---|
 | `src/PlateTectonicsColors.ts` | All `ProfileColorProperty` instances, including the plate palette |
 | `src/PlateTectonicsConstants.ts` | Layout px, Earth-science quantities, schematic timing |
+| `src/common/PlateTectonicsViewConstants.ts` | Shared view fonts, spacings, margins, and corner radii |
 | `src/PlateTectonicsNamespace.ts` | Namespace for color property names |
 | `src/i18n/StringManager.ts` | Singleton localized string accessor |
 | `src/common/EarthProjection.ts` | The interface both projections implement |

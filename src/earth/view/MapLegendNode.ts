@@ -8,18 +8,18 @@
 
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, type Node, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { PlateTectonicsPanel, type PlateTectonicsPanelOptions } from "../../common/PlateTectonicsPanel.js";
+import { FONTS, MARGINS, SPACING } from "../../common/PlateTectonicsViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { MAP_VIEW_BOUNDS } from "../../PlateTectonicsConstants.js";
 import { createLegendSwatch, type SwatchKind } from "./LegendSwatches.js";
 
-const LABEL_FONT = new PhetFont(11);
+const LABEL_FONT = FONTS.CAPTION;
 
 /** Legend entries per row; two rows fit under the viewport at every supported locale. */
 const ITEMS_PER_ROW = 5;
-const CREDIT_FONT = new PhetFont(9.5);
+const CREDIT_FONT = FONTS.CREDIT;
 
 export type MapLegendNodeOptions = PlateTectonicsPanelOptions;
 
@@ -44,7 +44,7 @@ export class MapLegendNode extends PlateTectonicsPanel {
     const items: Node[] = entries.map(
       (entry) =>
         new HBox({
-          spacing: 5,
+          spacing: SPACING.COMPACT_LIST,
           align: "center",
           children: [
             createLegendSwatch(entry.swatch),
@@ -56,12 +56,18 @@ export class MapLegendNode extends PlateTectonicsPanel {
     // Two rows keep the strip inside the viewport width in every locale.
     const rows: Node[] = [];
     for (let start = 0; start < items.length; start += ITEMS_PER_ROW) {
-      rows.push(new HBox({ spacing: 13, align: "center", children: items.slice(start, start + ITEMS_PER_ROW) }));
+      rows.push(
+        new HBox({
+          spacing: SPACING.LEGEND_ITEMS,
+          align: "center",
+          children: items.slice(start, start + ITEMS_PER_ROW),
+        }),
+      );
     }
 
     const content = new VBox({
       align: "left",
-      spacing: 4,
+      spacing: SPACING.RADIO_GROUP,
       children: [
         ...rows,
         new Text(strings.getDataSourcesStringProperty(), {
@@ -73,7 +79,7 @@ export class MapLegendNode extends PlateTectonicsPanel {
     });
 
     const options = optionize<MapLegendNodeOptions, EmptySelfOptions, PlateTectonicsPanelOptions>()(
-      { xMargin: 10, yMargin: 6 },
+      { xMargin: MARGINS.LEGEND_X, yMargin: MARGINS.LEGEND_Y },
       providedOptions,
     );
     super(content, options);

@@ -16,17 +16,17 @@
 import { DerivedProperty } from "scenerystack/axon";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { HBox, type Node, Rectangle, Text, VBox } from "scenerystack/scenery";
-import { PhetFont } from "scenerystack/scenery-phet";
 import { VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import { PlateTectonicsPanel, type PlateTectonicsPanelOptions } from "../../common/PlateTectonicsPanel.js";
+import { CORNER_RADII, FONTS, SPACING } from "../../common/PlateTectonicsViewConstants.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { CONTROL_PANEL_WIDTH } from "../../PlateTectonicsConstants.js";
 import { MOTION_TYPES, type MotionType } from "../model/BoundaryRules.js";
 import type { PlateMotionModel } from "../model/PlateMotionModel.js";
 
-const TITLE_FONT = new PhetFont({ size: 14, weight: "bold" });
-const LABEL_FONT = new PhetFont(13);
+const TITLE_FONT = FONTS.PANEL_TITLE;
+const LABEL_FONT = FONTS.LABEL;
 
 export type MotionTypeControlPanelOptions = PlateTectonicsPanelOptions;
 
@@ -65,12 +65,12 @@ export class MotionTypeControlPanel extends PlateTectonicsPanel {
         value: type as MotionType | null,
         createNode: () =>
           new HBox({
-            spacing: 6,
+            spacing: SPACING.CONTROL_ROW,
             children: [
               new Rectangle(0, 0, 14, 14, {
                 fill: colorFor[type],
                 stroke: PlateTectonicsColors.panelBorderColorProperty,
-                cornerRadius: 2,
+                cornerRadius: CORNER_RADII.SWATCH,
               }),
               new Text(nameFor[type], {
                 font: LABEL_FONT,
@@ -84,7 +84,7 @@ export class MotionTypeControlPanel extends PlateTectonicsPanel {
     });
 
     const radioButtons = new VerticalAquaRadioButtonGroup<MotionType | null>(model.motionTypeProperty, items, {
-      spacing: 4,
+      spacing: SPACING.RADIO_GROUP,
       radioButtonOptions: {
         radius: 7,
         selectedColor: PlateTectonicsColors.accentColorProperty,
@@ -96,7 +96,7 @@ export class MotionTypeControlPanel extends PlateTectonicsPanel {
     });
 
     const content = new VBox({
-      spacing: 8,
+      spacing: SPACING.PANEL_ROW,
       align: "left",
       children: [
         new Text(motion.boundaryTypeStringProperty, {
