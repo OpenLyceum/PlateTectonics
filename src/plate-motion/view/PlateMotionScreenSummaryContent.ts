@@ -12,7 +12,9 @@
 
 import { DerivedStringProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { createSectionViewDescription } from "../../common/view/sectionViewDescription.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { BoundaryBehavior, Side } from "../model/BoundaryRules.js";
@@ -152,7 +154,28 @@ export class PlateMotionScreenSummaryContent extends ScreenSummaryContent {
       interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
     });
 
+    const boundaryUtterance = new Utterance();
+    const onBehaviorChange = (): void => {
+      boundaryUtterance.alert = StringUtils.fillIn(a11y.responses.boundaryUpdatedPatternStringProperty.value, {
+        plates: platesProperty.value,
+        motion: motionDetailsProperty.value,
+      });
+      this.addAccessibleContextResponse(boundaryUtterance);
+    };
+    model.behaviorProperty.lazyLink(onBehaviorChange);
+
+    const finishedUtterance = new Utterance();
+    const onFinishedChange = (finished: boolean): void => {
+      if (finished) {
+        finishedUtterance.alert = timeDetailsProperty.value;
+        this.addAccessibleContextResponse(finishedUtterance);
+      }
+    };
+    model.isFinishedProperty.lazyLink(onFinishedChange);
+
     this.disposeEmitter.addListener(() => {
+      model.behaviorProperty.unlink(onBehaviorChange);
+      model.isFinishedProperty.unlink(onFinishedChange);
       currentDetailsProperty.dispose();
       viewDetails.dispose();
       modeDetailsProperty.dispose();

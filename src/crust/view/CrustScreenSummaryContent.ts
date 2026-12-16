@@ -13,7 +13,9 @@
 
 import { DerivedStringProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import type { ColorMode } from "../../common/model/ColorMode.js";
 import { createSectionViewDescription } from "../../common/view/sectionViewDescription.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -92,7 +94,38 @@ export class CrustScreenSummaryContent extends ScreenSummaryContent {
       interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
     });
 
+    const crustUtterance = new Utterance();
+    const onTargetElevationChange = (targetElevationM: number): void => {
+      const km = toFixed(Math.abs(targetElevationM / 1000), 1);
+      const elevationText = (
+        targetElevationM >= 0 ? a11y.elevationAboveStringProperty.value : a11y.elevationBelowStringProperty.value
+      ).replace("{{value}}", km);
+      crustUtterance.alert = StringUtils.fillIn(a11y.responses.crustAdjustedPatternStringProperty.value, {
+        crust: crustDetailsProperty.value,
+        elevation: elevationText,
+      });
+      this.addAccessibleContextResponse(crustUtterance);
+    };
+    model.targetElevationProperty.lazyLink(onTargetElevationChange);
+
+    const zoomUtterance = new Utterance();
+    const onZoomChange = (): void => {
+      zoomUtterance.alert = zoomDetailsProperty.value;
+      this.addAccessibleContextResponse(zoomUtterance);
+    };
+    model.zoomProperty.lazyLink(onZoomChange);
+
+    const colorModeUtterance = new Utterance();
+    const onColorModeChange = (): void => {
+      colorModeUtterance.alert = colorModeDetailsProperty.value;
+      this.addAccessibleContextResponse(colorModeUtterance);
+    };
+    model.colorModeProperty.lazyLink(onColorModeChange);
+
     this.disposeEmitter.addListener(() => {
+      model.targetElevationProperty.unlink(onTargetElevationChange);
+      model.zoomProperty.unlink(onZoomChange);
+      model.colorModeProperty.unlink(onColorModeChange);
       currentDetailsProperty.dispose();
       viewDetails.dispose();
       zoomDetailsProperty.dispose();

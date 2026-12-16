@@ -184,6 +184,10 @@
         "seafloorAge": "Seafloor age isochrons",
         "depthFilter": "Earthquake depth",
         "depthFilterHelp": "Show earthquakes of every depth, or only one depth band."
+      },
+      "responses": {
+        "viewSwitchedGlobe": "Switched to rotatable 3-D globe view.",
+        "viewSwitchedMap": "Switched to pannable flat map view."
       }
     },
     "crust": {
@@ -218,7 +222,10 @@
       "modeBoth": "density and temperature together",
       "extentCrust": "base of the crust",
       "extentLithosphere": "base of the lithosphere",
-      "extentEarth": "centre of the Earth"
+      "extentEarth": "centre of the Earth",
+      "responses": {
+        "crustAdjustedPattern": "Middle block updated: {{crust}} {{elevation}}"
+      }
     },
     "plateMotion": {
       "screenSummary": {
@@ -266,7 +273,10 @@
         "rightDropZoneHelp": "Press to place the crust you have picked up on the right, or to clear the plate already there."
       },
       "modeAutomatic": "The clock runs on its own.",
-      "modeManual": "Time advances only while a plate handle is moved."
+      "modeManual": "Time advances only while a plate handle is moved.",
+      "responses": {
+        "boundaryUpdatedPattern": "Boundary updated: {{plates}} {{motion}}"
+      }
     },
     "blockView": {
       "sectionView": "Section view",

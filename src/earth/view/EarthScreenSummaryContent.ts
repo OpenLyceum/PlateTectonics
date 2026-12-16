@@ -11,6 +11,7 @@
 
 import { DerivedStringProperty, PatternStringProperty } from "scenerystack/axon";
 import { ScreenSummaryContent } from "scenerystack/sim";
+import { Utterance } from "scenerystack/utterance-queue";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { EarthModel } from "../model/EarthModel.js";
 import type { EarthquakeDepthFilter } from "../model/EarthquakeDepthFilter.js";
@@ -73,12 +74,11 @@ export class EarthScreenSummaryContent extends ScreenSummaryContent {
           .filter((name): name is string => name !== null)
           .join(", "),
     );
+    const layersWithListProperty = new PatternStringProperty(a11y.layersDetailsStringProperty, {
+      layers: layerListProperty,
+    });
     const layersDescriptionProperty = new DerivedStringProperty(
-      [
-        layerListProperty,
-        new PatternStringProperty(a11y.layersDetailsStringProperty, { layers: layerListProperty }),
-        a11y.noLayersStringProperty,
-      ],
+      [layerListProperty, layersWithListProperty, a11y.noLayersStringProperty],
       (list: string, withLayers: string, none: string) => (list === "" ? none : withLayers),
     );
 
@@ -102,15 +102,52 @@ export class EarthScreenSummaryContent extends ScreenSummaryContent {
       },
     );
 
+    const currentDetailsProperty = new PatternStringProperty(a11y.currentDetailsStringProperty, {
+      view: viewDescriptionProperty,
+      layers: layersDescriptionProperty,
+      depths: depthDescriptionProperty,
+    });
+
     super({
       playAreaContent: a11y.screenSummary.playAreaStringProperty,
       controlAreaContent: a11y.screenSummary.controlAreaStringProperty,
-      currentDetailsContent: new PatternStringProperty(a11y.currentDetailsStringProperty, {
-        view: viewDescriptionProperty,
-        layers: layersDescriptionProperty,
-        depths: depthDescriptionProperty,
-      }),
+      currentDetailsContent: currentDetailsProperty,
       interactionHintContent: a11y.screenSummary.interactionHintStringProperty,
+    });
+
+    const viewUtterance = new Utterance();
+    const onViewChange = (showGlobe: boolean): void => {
+      viewUtterance.alert = showGlobe
+        ? a11y.responses.viewSwitchedGlobeStringProperty
+        : a11y.responses.viewSwitchedMapStringProperty;
+      this.addAccessibleContextResponse(viewUtterance);
+    };
+    model.showGlobeProperty.lazyLink(onViewChange);
+
+    const layersUtterance = new Utterance();
+    const onLayersChange = (description: string): void => {
+      layersUtterance.alert = description;
+      this.addAccessibleContextResponse(layersUtterance);
+    };
+    layersDescriptionProperty.lazyLink(onLayersChange);
+
+    const depthUtterance = new Utterance();
+    const onDepthChange = (): void => {
+      depthUtterance.alert = depthDescriptionProperty.value;
+      this.addAccessibleContextResponse(depthUtterance);
+    };
+    model.earthquakeDepthFilterProperty.lazyLink(onDepthChange);
+
+    this.disposeEmitter.addListener(() => {
+      model.showGlobeProperty.unlink(onViewChange);
+      layersDescriptionProperty.unlink(onLayersChange);
+      model.earthquakeDepthFilterProperty.unlink(onDepthChange);
+      currentDetailsProperty.dispose();
+      depthDescriptionProperty.dispose();
+      layersDescriptionProperty.dispose();
+      layersWithListProperty.dispose();
+      layerListProperty.dispose();
+      viewDescriptionProperty.dispose();
     });
   }
 }

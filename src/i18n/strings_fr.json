@@ -184,6 +184,10 @@
         "seafloorAge": "Isochrones d'âge du plancher océanique",
         "depthFilter": "Profondeur des séismes",
         "depthFilterHelp": "Affichez les séismes de toutes les profondeurs, ou d'une seule tranche de profondeur."
+      },
+      "responses": {
+        "viewSwitchedGlobe": "Passage à la vue en globe 3D orientable.",
+        "viewSwitchedMap": "Passage à la vue en carte plane déplaçable."
       }
     },
     "crust": {
@@ -218,7 +222,10 @@
       "modeBoth": "la masse volumique et la température à la fois",
       "extentCrust": "à la base de la croûte",
       "extentLithosphere": "à la base de la lithosphère",
-      "extentEarth": "au centre de la Terre"
+      "extentEarth": "au centre de la Terre",
+      "responses": {
+        "crustAdjustedPattern": "Bloc central mis à jour : {{crust}} {{elevation}}"
+      }
     },
     "plateMotion": {
       "screenSummary": {
@@ -266,7 +273,10 @@
         "rightDropZoneHelp": "Appuyez pour déposer à droite la croûte sélectionnée, ou pour retirer la plaque déjà présente."
       },
       "modeAutomatic": "L'horloge avance seule.",
-      "modeManual": "Le temps n'avance que lorsqu'une poignée de plaque est déplacée."
+      "modeManual": "Le temps n'avance que lorsqu'une poignée de plaque est déplacée.",
+      "responses": {
+        "boundaryUpdatedPattern": "Limite mise à jour : {{plates}} {{motion}}"
+      }
     },
     "blockView": {
       "sectionView": "Vue de la coupe",

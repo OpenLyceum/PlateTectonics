@@ -184,6 +184,10 @@
         "seafloorAge": "Isócronas de edad del fondo oceánico",
         "depthFilter": "Profundidad de los terremotos",
         "depthFilterHelp": "Muestre terremotos de todas las profundidades, o solo de una banda de profundidad."
+      },
+      "responses": {
+        "viewSwitchedGlobe": "Cambio a la vista de globo 3D giratorio.",
+        "viewSwitchedMap": "Cambio a la vista de mapa plano desplazable."
       }
     },
     "crust": {
@@ -218,7 +222,10 @@
       "modeBoth": "densidad y temperatura a la vez",
       "extentCrust": "la base de la corteza",
       "extentLithosphere": "la base de la litosfera",
-      "extentEarth": "el centro de la Tierra"
+      "extentEarth": "el centro de la Tierra",
+      "responses": {
+        "crustAdjustedPattern": "Bloque central actualizado: {{crust}} {{elevation}}"
+      }
     },
     "plateMotion": {
       "screenSummary": {
@@ -266,7 +273,10 @@
         "rightDropZoneHelp": "Pulsa para colocar a la derecha la corteza que has tomado, o para retirar la placa que ya está ahí."
       },
       "modeAutomatic": "El reloj avanza solo.",
-      "modeManual": "El tiempo solo avanza cuando se mueve un tirador de placa."
+      "modeManual": "El tiempo solo avanza cuando se mueve un tirador de placa.",
+      "responses": {
+        "boundaryUpdatedPattern": "Límite actualizado: {{plates}} {{motion}}"
+      }
     },
     "blockView": {
       "sectionView": "Vista de la sección",
