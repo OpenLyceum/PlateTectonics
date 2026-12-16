@@ -213,23 +213,37 @@ utilities independently of the screen model.
   the globe are both in it; whichever is hidden drops out on its own.
 - The Earth keyboard-help dialog documents moving a draggable item (the map or
   globe) and basic actions. It has no slider section.
+- On Plate Motion, `PlateMotionTimeControlPanel` disables `playPauseButton` via
+  `canPlayProperty` (`automaticProperty && animationStartedProperty && !isFinishedProperty`)
+  so hiding the transport container in Manual mode also disables the global `Alt+K`
+  play/pause shortcut (covered by `tests/plate-motion/view/PlateMotionTimeControlPanel.test.ts`).
 
-## Testing
+## Testing and runtime
 
-`npm test` runs Vitest over `tests/`:
+- **Runtime.** Node >= 26 (`engines` / `devEngines`), TypeScript 7, Biome,
+  dependency-cruiser (`npm run check:architecture`), and knip (`npm run check:unused`).
+- **Unit & leak tests (`npm test`).** Vitest (`happy-dom`, `--expose-gc`) runs over
+  `tests/`, covering both the Earth screen and the schematic Crust / Plate Motion /
+  3-D block modules:
 
 | File | Covers |
 |---|---|
-| `PlateReconstruction.test.ts` | Euler-pole rotation, round trips, and plate speeds against published values |
-| `EarthModel.test.ts` | layer state, depth bands, view selection and reset |
-| `MapProjection.test.ts` | projection round trips, the 2:1 viewport, motion-arrow bearings, the camera |
-| `GlobeProjection.test.ts` | orthographic projection and its inverse, visibility, bearings, the camera |
-| `geophysicalData.test.ts` | integrity of every generated dataset, plus a few facts about the Earth |
-| `memory-leak.test.ts` | WeakRef + forced GC on disposables |
+| `tests/PlateReconstruction.test.ts`, `PlateEvolution.test.ts` | Euler-pole rotation, round trips, plate speeds against published values, retained mosaic math |
+| `tests/EarthModel.test.ts`, `MapProjection.test.ts`, `GlobeProjection.test.ts` | Layer state, depth bands, projections, bearings, cameras |
+| `tests/geophysicalData.test.ts` | Integrity of every generated dataset, plus a few facts about the Earth |
+| `tests/Isostasy.test.ts`, `EarthStructure.test.ts`, `IsostaticRelaxation.test.ts`, `CrustModel.test.ts` | Airy isostasy, PREM profile, relaxation, Crust model |
+| `tests/BoundaryRules.test.ts`, `SlabCurve.test.ts`, `PlateGeometry.test.ts`, `PlateMotionModel.test.ts` | Plate-motion rules, slab geometry, pure time evolution, state machine |
+| `tests/SceneCamera.test.ts`, `QuadRenderer.test.ts`, `EarthBlockNode.test.ts`, `CrossSectionScale.test.ts`, `EarthCurvature.test.ts`, `SectionPlacement.test.ts`, `RangeLabelNode.test.ts`, `SectionRulerNode.test.ts`, `PlateMotionLabelsNode.test.ts`, `TerrainColors.test.ts`, `EarthMaterial.test.ts` | 3-D block projection, depth sorting, section placement, labels, tools, ramps |
+| `tests/plate-motion/view/PlateMotionTimeControlPanel.test.ts` | `Alt+K` play/pause disabled outside Automatic mode |
+| `tests/memory-leak.test.ts` | WeakRef + forced GC on disposables (`CrustModel`, `PlateMotionModel`, `EarthModel`, `TimeModel`, `SectionViewModel`) plus listener-count checks for rebuilt `CrustLabelsNode`, `PlateMotionLabelsNode`, and `RangeLabelNode` |
 
-`geophysicalData.test.ts` is the guard on `npm run build-data`: it fails if a
+`tests/geophysicalData.test.ts` is the guard on `npm run build-data`: it fails if a
 regeneration returns something mangled, and it checks that deep earthquakes still
 cluster around the Pacific, which no amount of reshaping should change.
+
+- **Fuzz & soak.** Playwright runs pointer/keyboard fuzz (`tests/fuzz/fuzz.spec.ts` via
+  `npm run test:fuzz[:quick|:long]`) and headless + browser memory soaks
+  (`tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` via `npm run test:soak`).
 
 ## Three screens and what they share
 
@@ -539,7 +553,7 @@ What transform would actually need is therefore *not* a renderer redesign:
 So the gate the plan set is open, and `doc/model.md` records the decision. The remaining
 undecided piece is what the *flat* section does, which genuinely cannot show the motion.
 
-## Naming around the Node API
+## Naming, ownership, and disposal
 
 `Node` already has a `bounds` property and a `scale()` method, so nodes that hold a
 viewport or a `CrossSectionScale` name those fields `viewBounds` and `sectionScale`.
@@ -547,3 +561,18 @@ Shadowing either silently breaks layout in ways that are hard to trace.
 
 Biome's `noUnusedPrivateClassMembers` does not see reads through `const { x } = this`
 destructuring, so painters read `this.sectionScale` directly.
+
+- **Projection canvas bounds stay component-owned.** `EarthCanvasNode`, `GlobeCanvasNode`,
+  `MapCanvasNode`, `EarthBlockNode`, `CrustCanvasNode`, and `PlateMotionCanvasNode` omit
+  `canvasBounds` from their public option types (`StrictOmit<CanvasNodeOptions, "canvasBounds">`)
+  and set `canvasBounds` internally from their projection or viewport bounds.
+- **Read-only model state.** `PlateMotionModel` exposes `leftPlateTypeProperty`,
+  `rightPlateTypeProperty`, and `animationStartedProperty` as `TReadOnlyProperty` (mutated
+  only via `setPlate`, `activateZone`, and `newCrust`), and `CrustModel` exposes
+  `crustElevationProperty` as `TReadOnlyProperty` (updated only by `step` and `reset`).
+  `PlateMotionModel` composes `TimeModel` (`src/common/TimeModel.ts`, options API).
+- **Rebuilt label disposal.** `PlateMotionLabelsNode` (`disposeContent()` and
+  `disposeChildren()` via `disposeSubtree()`), `CrustLabelsNode` (`disposeLabels()` via
+  `disposeSubtree()`), and `RangeLabelNode` (disposing its own `bar` and `text` parts)
+  release every sim-lifetime string and color Property listener on each rebuild and on
+  `dispose()`. `tests/memory-leak.test.ts` asserts flat listener counts across rebuilds.

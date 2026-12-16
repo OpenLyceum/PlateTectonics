@@ -250,7 +250,7 @@ Three things about the block are claims rather than decoration:
   thicknesses are in an honest relationship. The readout says *true scale* rather than
   *1×* to make that the named case.
 - **The exaggeration is uniform.** Where the flat view magnifies a shallow band and
-  compresses the deep one (see [Two vertical scales](#two-vertical-scales)), the block
+  compresses the deep one (`CrossSectionScale`), the block
   offers only a single stretch of the whole thing. A piecewise vertical map would bend
   the layers relative to the surface they are parallel to, and the curvature would stop
   meaning anything. The cost is that the crust is a sliver at the whole-Earth zoom
