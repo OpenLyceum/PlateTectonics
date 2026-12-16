@@ -19,8 +19,6 @@
     "thicknessPattern": "{{value}} km",
     "elevationPattern": "Altitud {{value}} km",
     "densityPattern": "Densidad {{value}} kg/m³",
-    "aboveSeaLevel": "sobre el nivel del mar",
-    "belowSeaLevel": "bajo el nivel del mar",
     "zoom": "Zoom",
     "zoomCrust": "Corteza",
     "zoomLithosphere": "Litosfera",

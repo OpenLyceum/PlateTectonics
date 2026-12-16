@@ -19,8 +19,6 @@
     "thicknessPattern": "{{value}} km",
     "elevationPattern": "Elevation {{value}} km",
     "densityPattern": "Density {{value}} kg/m³",
-    "aboveSeaLevel": "above sea level",
-    "belowSeaLevel": "below sea level",
     "zoom": "Zoom",
     "zoomCrust": "Crust",
     "zoomLithosphere": "Lithosphere",
