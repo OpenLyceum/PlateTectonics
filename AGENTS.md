@@ -140,6 +140,12 @@ A11y strings live under `a11y.earth` in each locale JSON, exposed via
 
 ## Compliance carve-outs
 
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
+
+## Design decisions
+
+Deliberate departures from fleet conventions, kept here to explain them. No Baton check reads this section; exemptions a check needs stay under Compliance carve-outs.
+
 - **Generated data is excluded from Biome** (`biome.json` → `files.includes`). Those
   files are machine-formatted by `scripts/data/emit.ts` to keep numeric arrays compact.
 - **Canvas painting instead of Scenery nodes** for the map and the cross-sections, for
