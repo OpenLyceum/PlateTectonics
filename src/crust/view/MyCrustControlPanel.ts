@@ -13,6 +13,7 @@
 import { DerivedStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, Range, toFixed } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Node, Text, VBox } from "scenerystack/scenery";
 import { HSlider } from "scenerystack/sun";
 import { PlateTectonicsPanel, type PlateTectonicsPanelOptions } from "../../common/PlateTectonicsPanel.js";
@@ -120,15 +121,15 @@ export class MyCrustControlPanel extends PlateTectonicsPanel {
     // ── Live consequences of the three sliders ────────────────────────────────
     const thicknessReadoutProperty = new DerivedStringProperty(
       [model.crustThicknessProperty, crust.thicknessPatternStringProperty],
-      (thicknessM: number, pattern: string) => pattern.replace("{{value}}", toFixed(thicknessM / 1000, 0)),
+      (thicknessM: number, pattern: string) => StringUtils.fillIn(pattern, { value: toFixed(thicknessM / 1000, 0) }),
     );
     const elevationReadoutProperty = new DerivedStringProperty(
       [model.crustElevationProperty, crust.elevationPatternStringProperty],
-      (elevationM: number, pattern: string) => pattern.replace("{{value}}", toFixed(elevationM / 1000, 1)),
+      (elevationM: number, pattern: string) => StringUtils.fillIn(pattern, { value: toFixed(elevationM / 1000, 1) }),
     );
     const densityReadoutProperty = new DerivedStringProperty(
       [model.crustDensityProperty, crust.densityPatternStringProperty],
-      (density: number, pattern: string) => pattern.replace("{{value}}", toFixed(density, 0)),
+      (density: number, pattern: string) => StringUtils.fillIn(pattern, { value: toFixed(density, 0) }),
     );
 
     const readout = (text: TReadOnlyProperty<string>): Text =>

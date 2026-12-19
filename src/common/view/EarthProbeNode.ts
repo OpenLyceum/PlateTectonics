@@ -20,6 +20,7 @@ import { DerivedProperty, type Property, type TReadOnlyProperty } from "scenerys
 import type { Bounds2, Vector2 } from "scenerystack/dot";
 import { roundSymmetric } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
+import { StringUtils } from "scenerystack/phetcommon";
 import { Circle, DragListener, KeyboardListener, Node, type NodeOptions, Path, Text, VBox } from "scenerystack/scenery";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
@@ -116,7 +117,7 @@ export class EarthProbeNode extends Node {
     ): { text: Text; property: TReadOnlyProperty<string> } => {
       const property = DerivedProperty.deriveAny([positionProperty, pattern, ...readoutDependencies], () => {
         const { x, y } = positionProperty.value;
-        return pattern.value.replace("{{value}}", roundSymmetric(valueAt(x, y)).toString());
+        return StringUtils.fillIn(pattern.value, { value: roundSymmetric(valueAt(x, y)).toString() });
       });
       const text = new Text(property, {
         font: READOUT_FONT,

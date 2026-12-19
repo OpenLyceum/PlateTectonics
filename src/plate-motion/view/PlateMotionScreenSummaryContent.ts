@@ -56,7 +56,7 @@ export class PlateMotionScreenSummaryContent extends ScreenSummaryContent {
         }
         const name = (type: PlateType): string =>
           type === "continental" ? continental : type === "youngOceanic" ? youngOceanic : oldOceanic;
-        return both.replace("{{left}}", name(left)).replace("{{right}}", name(right));
+        return StringUtils.fillIn(both, { left: name(left), right: name(right) });
       },
     );
 
@@ -90,7 +90,7 @@ export class PlateMotionScreenSummaryContent extends ScreenSummaryContent {
         if (behavior === "rifting") {
           return rifting;
         }
-        return subduction.replace("{{side}}", side === "left" ? leftWord : rightWord);
+        return StringUtils.fillIn(subduction, { side: side === "left" ? leftWord : rightWord });
       },
     );
 
@@ -116,7 +116,9 @@ export class PlateMotionScreenSummaryContent extends ScreenSummaryContent {
         if (!started) {
           return idle;
         }
-        return finished ? done.replace("{{value}}", toFixed(limit, 0)) : running.replace("{{value}}", toFixed(tMyr, 0));
+        return finished
+          ? StringUtils.fillIn(done, { value: toFixed(limit, 0) })
+          : StringUtils.fillIn(running, { value: toFixed(tMyr, 0) });
       },
     );
 
@@ -139,12 +141,13 @@ export class PlateMotionScreenSummaryContent extends ScreenSummaryContent {
         viewDetails,
       ],
       (pattern: string, platesText: string, motionText: string, modeText: string, timeText: string, viewText: string) =>
-        pattern
-          .replace("{{plates}}", platesText)
-          .replace("{{motion}}", motionText)
-          .replace("{{mode}}", modeText)
-          .replace("{{time}}", timeText)
-          .replace("{{view}}", viewText),
+        StringUtils.fillIn(pattern, {
+          plates: platesText,
+          motion: motionText,
+          mode: modeText,
+          time: timeText,
+          view: viewText,
+        }),
     );
 
     super({

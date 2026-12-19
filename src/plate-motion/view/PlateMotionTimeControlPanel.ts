@@ -21,6 +21,7 @@
 import { DerivedProperty, DerivedStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, toFixed } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, type Node, Text, VBox } from "scenerystack/scenery";
 import { PlayPauseButton, StepForwardButton } from "scenerystack/scenery-phet";
 import { HSlider, RectangularPushButton } from "scenerystack/sun";
@@ -63,7 +64,7 @@ export class PlateMotionTimeControlPanel extends PlateTectonicsPanel {
 
     const elapsedProperty = new DerivedStringProperty(
       [model.timeMillionsOfYearsProperty, motion.elapsedPatternStringProperty],
-      (tMyr: number, pattern: string) => pattern.replace("{{value}}", toFixed(tMyr, 0)),
+      (tMyr: number, pattern: string) => StringUtils.fillIn(pattern, { value: toFixed(tMyr, 0) }),
     );
 
     // The global Play shortcut follows the button's enabled state. The PDOM order

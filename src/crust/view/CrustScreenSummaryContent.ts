@@ -28,14 +28,14 @@ export class CrustScreenSummaryContent extends ScreenSummaryContent {
     const crustDetailsProperty = new DerivedStringProperty(
       [model.crustThicknessProperty, model.crustDensityProperty, a11y.crustDetailsStringProperty],
       (thicknessM: number, density: number, pattern: string) =>
-        pattern.replace("{{thickness}}", toFixed(thicknessM / 1000, 0)).replace("{{density}}", toFixed(density, 0)),
+        StringUtils.fillIn(pattern, { thickness: toFixed(thicknessM / 1000, 0), density: toFixed(density, 0) }),
     );
 
     const elevationDetailsProperty = new DerivedStringProperty(
       [model.crustElevationProperty, a11y.elevationAboveStringProperty, a11y.elevationBelowStringProperty],
       (elevationM: number, above: string, below: string) => {
         const km = toFixed(Math.abs(elevationM / 1000), 1);
-        return (elevationM >= 0 ? above : below).replace("{{value}}", km);
+        return StringUtils.fillIn(elevationM >= 0 ? above : below, { value: km });
       },
     );
 
@@ -49,7 +49,7 @@ export class CrustScreenSummaryContent extends ScreenSummaryContent {
       ],
       (mode: ColorMode, pattern: string, density: string, temperature: string, both: string) => {
         const name = mode === "density" ? density : mode === "temperature" ? temperature : both;
-        return pattern.replace("{{mode}}", name);
+        return StringUtils.fillIn(pattern, { mode: name });
       },
     );
 
@@ -63,7 +63,7 @@ export class CrustScreenSummaryContent extends ScreenSummaryContent {
       ],
       (zoom: CrustZoom, pattern: string, crust: string, lithosphere: string, earth: string) => {
         const extent = zoom === "crust" ? crust : zoom === "lithosphere" ? lithosphere : earth;
-        return pattern.replace("{{extent}}", extent);
+        return StringUtils.fillIn(pattern, { extent });
       },
     );
 
@@ -79,12 +79,7 @@ export class CrustScreenSummaryContent extends ScreenSummaryContent {
         viewDetails,
       ],
       (pattern: string, crust: string, elevation: string, colorMode: string, zoom: string, view: string) =>
-        pattern
-          .replace("{{crust}}", crust)
-          .replace("{{elevation}}", elevation)
-          .replace("{{colorMode}}", colorMode)
-          .replace("{{zoom}}", zoom)
-          .replace("{{view}}", view),
+        StringUtils.fillIn(pattern, { crust, elevation, colorMode, zoom, view }),
     );
 
     super({
@@ -97,9 +92,10 @@ export class CrustScreenSummaryContent extends ScreenSummaryContent {
     const crustUtterance = new Utterance();
     const onTargetElevationChange = (targetElevationM: number): void => {
       const km = toFixed(Math.abs(targetElevationM / 1000), 1);
-      const elevationText = (
-        targetElevationM >= 0 ? a11y.elevationAboveStringProperty.value : a11y.elevationBelowStringProperty.value
-      ).replace("{{value}}", km);
+      const elevationText = StringUtils.fillIn(
+        targetElevationM >= 0 ? a11y.elevationAboveStringProperty : a11y.elevationBelowStringProperty,
+        { value: km },
+      );
       crustUtterance.alert = StringUtils.fillIn(a11y.responses.crustAdjustedPatternStringProperty.value, {
         crust: crustDetailsProperty.value,
         elevation: elevationText,
