@@ -13,6 +13,7 @@
 
 import { DerivedStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { toFixedNumber } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { SectionViewModel } from "../model/SectionViewModel.js";
 
@@ -46,8 +47,8 @@ export function createSectionViewDescription(sectionView: SectionViewModel): TRe
       const amount =
         exaggeration === 1
           ? trueScale
-          : exaggerationPattern.replace("{{value}}", String(toFixedNumber(exaggeration, 1)));
-      return blockPattern.replace("{{exaggeration}}", amount);
+          : StringUtils.fillIn(exaggerationPattern, { value: String(toFixedNumber(exaggeration, 1)) });
+      return StringUtils.fillIn(blockPattern, { exaggeration: amount });
     },
   );
 }

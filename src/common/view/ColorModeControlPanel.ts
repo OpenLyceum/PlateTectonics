@@ -13,6 +13,7 @@
 import { DerivedProperty, type Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { Dimension2, toFixedNumber } from "scenerystack/dot";
 import { combineOptions } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, type Node, Text, VBox } from "scenerystack/scenery";
 import { Checkbox, HSlider, VerticalAquaRadioButtonGroup } from "scenerystack/sun";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -168,7 +169,7 @@ export class ColorModeControlPanel extends PlateTectonicsPanel {
             material.trueScaleStringProperty,
           ],
           (value, pattern, trueScale) =>
-            value === 1 ? trueScale : pattern.replace("{{value}}", String(toFixedNumber(value, 1))),
+            value === 1 ? trueScale : StringUtils.fillIn(pattern, { value: String(toFixedNumber(value, 1)) }),
         ),
         { font: LABEL_FONT, fill: PlateTectonicsColors.textColorProperty, maxWidth: 90 },
       );

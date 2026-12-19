@@ -164,8 +164,13 @@ export class StringManager {
   }
 
   /** One-line credit for the datasets the simulation renders. */
-  public getDataSourcesStringProperty(): ReadOnlyProperty<string> {
-    return stringProperties.dataSourcesStringProperty;
+  public getDataSourcesStrings() {
+    return stringProperties.dataSources;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**

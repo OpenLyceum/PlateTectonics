@@ -70,7 +70,7 @@ export class MapLegendNode extends PlateTectonicsPanel {
       spacing: SPACING.RADIO_GROUP,
       children: [
         ...rows,
-        new Text(strings.getDataSourcesStringProperty(), {
+        new Text(strings.getDataSourcesStrings().creditStringProperty, {
           font: CREDIT_FONT,
           fill: PlateTectonicsColors.secondaryTextColorProperty,
           maxWidth: MAP_VIEW_BOUNDS.width - 24,

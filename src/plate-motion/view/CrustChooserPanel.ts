@@ -39,6 +39,7 @@
 import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import type { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
+import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, Node, PressListener, Rectangle, Text, VBox } from "scenerystack/scenery";
 import { RectangularPushButton } from "scenerystack/sun";
 import { FLAT_RECTANGULAR_BUTTON_OPTIONS, LIGHT_SURFACE_TEXT_FILL } from "../../common/PlateTectonicsButtonOptions.js";
@@ -129,7 +130,7 @@ export class CrustChooserPanel extends PlateTectonicsPanel {
     const buttons = PLATE_TYPES.map((type) => {
       const accessibleNameProperty = new DerivedProperty(
         [a11y.crustPieceStringProperty, nameProperty(type)],
-        (pattern: string, name: string) => pattern.replace("{{name}}", name),
+        (pattern: string, name: string) => StringUtils.fillIn(pattern, { name }),
       );
 
       const button = new RectangularPushButton({
