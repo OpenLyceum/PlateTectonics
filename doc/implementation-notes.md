@@ -40,7 +40,9 @@ scripts/
                                  marching-squares contouring, emitters
 ```
 
-## Why the map is a canvas
+## Key design decisions
+
+### Why the map is a canvas
 
 The map draws roughly 8 800 earthquakes, 1 600 volcanoes, 1 580 boundary segments and
 several thousand outline vertices. Turning the globe or panning and zooming the flat
@@ -200,50 +202,6 @@ The Euler-pole rotation utility and generated motion-frame metadata remain avail
 for velocity calculations and their existing numerical tests. They do not expose an
 Earth playback feature. `PlateEvolution.test.ts` exercises those retained mathematical
 utilities independently of the screen model.
-
-## Accessibility
-
-- `EarthScreenSummaryContent` derives its *current details* paragraph from the
-  model, so a screen-reader user hears whether the globe or the flat map is showing,
-  which layers are drawn, and which depths pass the filter.
-- Every control carries an `accessibleName` (and a help text where it earns one) from
-  the `a11y` string group.
-- `EarthScreenView` sets an explicit `pdomOrder`: the global view and its zoom
-  buttons → view switch → layer checkboxes → depth filter → Reset All. The map and
-  the globe are both in it; whichever is hidden drops out on its own.
-- The Earth keyboard-help dialog documents moving a draggable item (the map or
-  globe) and basic actions. It has no slider section.
-- On Plate Motion, `PlateMotionTimeControlPanel` disables `playPauseButton` via
-  `canPlayProperty` (`automaticProperty && animationStartedProperty && !isFinishedProperty`)
-  so hiding the transport container in Manual mode also disables the global `Alt+K`
-  play/pause shortcut (covered by `tests/plate-motion/view/PlateMotionTimeControlPanel.test.ts`).
-
-## Testing and runtime
-
-- **Runtime.** Node >= 26 (`engines` / `devEngines`), TypeScript 7, Biome,
-  dependency-cruiser (`npm run check:architecture`), and knip (`npm run check:unused`).
-- **Unit & leak tests (`npm test`).** Vitest (`happy-dom`, `--expose-gc`) runs over
-  `tests/`, covering both the Earth screen and the schematic Crust / Plate Motion /
-  3-D block modules:
-
-| File | Covers |
-|---|---|
-| `tests/PlateReconstruction.test.ts`, `PlateEvolution.test.ts` | Euler-pole rotation, round trips, plate speeds against published values, retained mosaic math |
-| `tests/EarthModel.test.ts`, `MapProjection.test.ts`, `GlobeProjection.test.ts` | Layer state, depth bands, projections, bearings, cameras |
-| `tests/geophysicalData.test.ts` | Integrity of every generated dataset, plus a few facts about the Earth |
-| `tests/Isostasy.test.ts`, `EarthStructure.test.ts`, `IsostaticRelaxation.test.ts`, `CrustModel.test.ts` | Airy isostasy, PREM profile, relaxation, Crust model |
-| `tests/BoundaryRules.test.ts`, `SlabCurve.test.ts`, `PlateGeometry.test.ts`, `PlateMotionModel.test.ts` | Plate-motion rules, slab geometry, pure time evolution, state machine |
-| `tests/SceneCamera.test.ts`, `QuadRenderer.test.ts`, `EarthBlockNode.test.ts`, `CrossSectionScale.test.ts`, `EarthCurvature.test.ts`, `SectionPlacement.test.ts`, `RangeLabelNode.test.ts`, `SectionRulerNode.test.ts`, `PlateMotionLabelsNode.test.ts`, `TerrainColors.test.ts`, `EarthMaterial.test.ts` | 3-D block projection, depth sorting, section placement, labels, tools, ramps |
-| `tests/plate-motion/view/PlateMotionTimeControlPanel.test.ts` | `Alt+K` play/pause disabled outside Automatic mode |
-| `tests/memory-leak.test.ts` | WeakRef + forced GC on disposables (`CrustModel`, `PlateMotionModel`, `EarthModel`, `TimeModel`, `SectionViewModel`) plus listener-count checks for rebuilt `CrustLabelsNode`, `PlateMotionLabelsNode`, and `RangeLabelNode` |
-
-`tests/geophysicalData.test.ts` is the guard on `npm run build-data`: it fails if a
-regeneration returns something mangled, and it checks that deep earthquakes still
-cluster around the Pacific, which no amount of reshaping should change.
-
-- **Fuzz & soak.** Playwright runs pointer/keyboard fuzz (`tests/fuzz/fuzz.spec.ts` via
-  `npm run test:fuzz[:quick|:long]`) and headless + browser memory soaks
-  (`tests/soak/headless.soak.ts` and `tests/soak/browser.spec.ts` via `npm run test:soak`).
 
 ## Three screens and what they share
 
@@ -576,3 +534,30 @@ destructuring, so painters read `this.sectionScale` directly.
   `disposeSubtree()`), and `RangeLabelNode` (disposing its own `bar` and `text` parts)
   release every sim-lifetime string and color Property listener on each rebuild and on
   `dispose()`. `tests/memory-leak.test.ts` asserts flat listener counts across rebuilds.
+
+## Accessibility
+
+- `EarthScreenSummaryContent`, `CrustScreenSummaryContent` and `PlateMotionScreenSummaryContent`
+  derive live *current details* paragraphs from model state (projection, active layers/depth filter,
+  crust block parameters and boundary evolution).
+- Every control carries an `accessibleName` (and help text where appropriate) from the `a11y` string
+  group, and each screen sets an explicit `pdomOrder` ending at Reset All.
+- On Plate Motion, `PlateMotionTimeControlPanel` disables `playPauseButton` via `canPlayProperty`
+  (`automaticProperty && animationStartedProperty && !isFinishedProperty`) so hiding the transport
+  container in Manual mode also disables the global `Alt+K` play/pause shortcut (covered by
+  `tests/plate-motion/view/PlateMotionTimeControlPanel.test.ts`).
+
+## Testing
+
+Vitest unit and disposal suites (`npm test`):
+
+| File | Covers |
+|---|---|
+| `tests/PlateReconstruction.test.ts`, `PlateEvolution.test.ts` | Euler-pole rotation, round trips, plate speeds against published values, retained mosaic math |
+| `tests/EarthModel.test.ts`, `MapProjection.test.ts`, `GlobeProjection.test.ts` | Layer state, depth bands, projections, bearings, cameras |
+| `tests/geophysicalData.test.ts` | Integrity of every generated dataset (`npm run build-data` guard), plus PB2002 relative-velocity and Atlantic isochron symmetry checks |
+| `tests/Isostasy.test.ts`, `EarthStructure.test.ts`, `IsostaticRelaxation.test.ts`, `CrustModel.test.ts` | Airy isostasy, PREM profile, critically damped relaxation, Crust model |
+| `tests/BoundaryRules.test.ts`, `SlabCurve.test.ts`, `PlateGeometry.test.ts`, `PlateMotionModel.test.ts` | Plate-motion pairing rules, slab geometry, pure time evolution, state machine |
+| `tests/SceneCamera.test.ts`, `QuadRenderer.test.ts`, `EarthBlockNode.test.ts`, `CrossSectionScale.test.ts`, `EarthCurvature.test.ts`, `SectionPlacement.test.ts`, `RangeLabelNode.test.ts`, `SectionRulerNode.test.ts`, `PlateMotionLabelsNode.test.ts`, `TerrainColors.test.ts`, `EarthMaterial.test.ts` | 3-D block projection, depth sorting, section placement, labels, tools, ramps |
+| `tests/plate-motion/view/PlateMotionTimeControlPanel.test.ts` | `Alt+K` play/pause disabled outside Automatic mode |
+| `tests/memory-leak.test.ts` | WeakRef/GC on disposables (`CrustModel`, `PlateMotionModel`, `EarthModel`, `TimeModel`, `SectionViewModel`) plus flat listener-count checks for rebuilt `CrustLabelsNode`, `PlateMotionLabelsNode`, and `RangeLabelNode` |

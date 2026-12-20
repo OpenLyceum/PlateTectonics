@@ -4,6 +4,21 @@ What the simulation claims about the Earth, where those claims come from, and wh
 it stops being a model of anything. Companion to
 [implementation-notes.md](./implementation-notes.md), which targets developers.
 
+## Overview
+
+Plate Tectonics connects global observational geophysics to schematic lithospheric mechanics across
+three screens:
+
+1. **Earth** — present-day plate boundaries, NNR Euler-pole velocities, USGS earthquake hypocentres
+   (shallow / intermediate / deep), Holocene volcanoes, hotspots, relief and EarthByte seafloor-age
+   isochrons on a 3-D orthographic globe or flat map.
+2. **Crust** — Airy isostasy (with distinct subaerial and submarine buoyancy slopes), compositional
+   and thermal crustal density, critically damped settling and PREM interior density shells on a
+   curved 3-D block or flat cross-section.
+3. **Plate Motion** — deterministic time-parameterised convergent (collision and subduction with
+   slab dehydration and delayed arc volcanism) and divergent boundaries driven automatically or by
+   manual handles.
+
 ## The Earth screen
 
 Earth shows fixed present-day geography on a rotatable globe or a pannable, zoomable
@@ -409,3 +424,32 @@ deeper than they are high.
 - **The smoke is decoration, not a model of an eruption.** Puffs are placed at fixed
   phases of the clock so that Rewind and step-while-paused stay exact; nothing about
   their size or rate is derived from the magma.
+
+## Simplifications and assumptions
+
+Each screen's specific scope limits are detailed in *What the Earth screen does not claim*, *What
+this screen does not claim* (Crust) and *What this screen does not claim* (Plate Motion) above. In
+summary:
+
+- **Earth** displays static present-day observational catalogues and rigid-plate NNR Euler
+  velocities without past/future plate reconstruction or diffuse plate-boundary deformation.
+- **Crust** uses local Airy compensation (no flexural rigidity) with ~1 s critically damped visual
+  settling in place of ~10 ka viscous mantle rebound.
+- **Plate Motion** uses kinematic `15 mm/yr` convergence/divergence, arc-length circular-arc slabs,
+  deterministic magma-chamber lag times and area-conserving continental shortening (convergent and
+  divergent pairings only; transform boundaries are not yet modelled).
+
+## References
+
+- P. Bird, "An updated digital model of plate boundaries," *Geochemistry, Geophysics, Geosystems*
+  **4**(3), 1027 (2003), doi:10.1029/2001GC000252 (PB2002 boundaries, steps and Euler poles), with
+  C. DeMets et al. (1994) NNR-NUVEL-1A Pacific reference rotation.
+- M. Seton et al., "A global data set of present-day oceanic crustal age and seafloor spreading
+  parameters," *Geochemistry, Geophysics, Geosystems* **21**, e2020GC009214 (2020) — EarthByte
+  seafloor age grid.
+- A. M. Dziewonski & D. L. Anderson, "Preliminary reference Earth model," *Physics of the Earth and
+  Planetary Interiors* **25**, 297–356 (1981) — PREM interior density profile.
+- USGS ANSS Comprehensive Earthquake Catalog (`M ≥ 5.8` since 1990), NOAA NCEI / Smithsonian Global
+  Volcanism Program Holocene volcano list, NOAA NCEI global DEM, and Natural Earth 1:110m land.
+- PhET Interactive Simulations, *Plate Tectonics* (Java original) — schematic Crust and Plate Motion
+  conceptual design.
