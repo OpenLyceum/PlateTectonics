@@ -43,3 +43,6 @@ audit.json
 
 # Data-generation download cache (scripts/build-data.ts)
 .cache/
+
+# Template-owned entries
+.vitest/
