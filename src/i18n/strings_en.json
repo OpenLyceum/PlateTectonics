@@ -203,7 +203,7 @@
       "elevationAbove": "Its surface stands {{value}} km above sea level.",
       "elevationBelow": "Its surface lies {{value}} km below sea level.",
       "colorModeDetails": "Rock is coloured by {{mode}}.",
-      "zoomDetails": "The view reaches down to the {{extent}}.",
+      "zoomDetails": "The view reaches down to {{extent}}.",
       "controls": {
         "temperatureSlider": "Temperature",
         "temperatureSliderHelp": "Warm the middle block. Hot rock expands, so it becomes slightly less dense and floats a little higher.",
@@ -222,9 +222,9 @@
       "modeDensity": "density",
       "modeTemperature": "temperature",
       "modeBoth": "density and temperature together",
-      "extentCrust": "base of the crust",
-      "extentLithosphere": "base of the lithosphere",
-      "extentEarth": "centre of the Earth",
+      "extentCrust": "{{depth}} kilometres below sea level, past the base of the crust",
+      "extentLithosphere": "{{depth}} kilometres below sea level, past the base of the lithosphere",
+      "extentEarth": "the centre of the Earth",
       "responses": {
         "crustAdjustedPattern": "Middle block updated: {{crust}} {{elevation}}"
       }
@@ -251,8 +251,10 @@
       "controls": {
         "crustPiece": "{{name}} crust",
         "crustPieceHelp": "Press to pick this crust up, then press a drop zone to place it on that side. It can also be dragged straight into a zone.",
-        "leftDropZone": "Left drop zone",
-        "rightDropZone": "Right drop zone",
+        "leftDropZoneEmpty": "Left drop zone, empty",
+        "rightDropZoneEmpty": "Right drop zone, empty",
+        "leftDropZoneFilled": "Left drop zone, {{name}} crust",
+        "rightDropZoneFilled": "Right drop zone, {{name}} crust",
         "boundaryType": "Boundary type",
         "boundaryTypeHelp": "Choose whether the two plates converge or diverge. Only the boundaries these two plates can actually make are available.",
         "rewind": "Rewind",
@@ -274,10 +276,17 @@
         "leftDropZoneHelp": "Press to place the crust you have picked up on the left, or to clear the plate already there.",
         "rightDropZoneHelp": "Press to place the crust you have picked up on the right, or to clear the plate already there."
       },
-      "modeAutomatic": "The clock runs on its own.",
+      "modeAutomatic": "Motion is automatic.",
+      "modeAutomaticRunning": "Motion is automatic and the clock is running.",
+      "modeAutomaticPaused": "Motion is automatic and the clock is paused. Press Play to run it.",
       "modeManual": "Time advances only while a plate handle is moved.",
       "responses": {
-        "boundaryUpdatedPattern": "Boundary updated: {{plates}} {{motion}}"
+        "boundaryUpdatedPattern": "Boundary updated: {{plates}} {{motion}}",
+        "piecePickedUp": "{{name}} crust picked up. Press a drop zone to place it.",
+        "piecePutDown": "{{name}} crust put down.",
+        "piecePlaced": "{{name}} crust placed on the {{side}}. {{next}}",
+        "zoneCleared": "Drop zone on the {{side}} cleared. {{next}}",
+        "newCrust": "Both plates cleared and the clock set back to zero. {{next}}"
       }
     },
     "blockView": {
@@ -286,9 +295,18 @@
       "verticalExaggeration": "Vertical exaggeration",
       "verticalExaggerationHelp": "Stretch the block vertically. At one times, depths and distances across the block are drawn at the same scale.",
       "ruler": "Ruler",
-      "rulerHelp": "Drag the ruler onto the cross-section to measure how thick a layer is or how deep something lies. Use the arrow keys to move it.",
+      "rulerHelp": "Drag the ruler onto the cross-section to measure distances across it, or turn it upright to measure how thick a layer is or how deep something lies. Use the arrow keys to move it.",
       "viewBlock": "The section is drawn as a three-dimensional block of Earth at {{exaggeration}}.",
-      "viewFlat": "The section is drawn flat."
+      "viewFlat": "The section is drawn flat.",
+      "rulerTurn": "Turn ruler",
+      "rulerTurnHelp": "Switch the ruler between lying along the section and standing upright. Upright, it reads downwards from its top.",
+      "aboveSeaLevel": "{{value}} km above sea level",
+      "belowSeaLevel": "{{value}} km below sea level",
+      "leftOfCentre": "{{value}} km left of centre",
+      "rightOfCentre": "{{value}} km right of centre",
+      "rulerFlat": "The ruler lies along the section, with its zero {{elevation}} and {{distance}}.",
+      "rulerUpright": "The ruler stands upright, with its zero at the top, {{elevation}} and {{distance}}.",
+      "probeReading": "The probe is {{elevation}} and {{distance}}. It reads {{temperature}} degrees Celsius and {{density}} kilograms per cubic metre."
     }
   },
   "preferences": {

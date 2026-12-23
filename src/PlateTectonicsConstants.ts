@@ -264,9 +264,15 @@ export const MANTLE_CORE_BOUNDARY_KM = 2921;
 /** Depth to the inner/outer core boundary, km. */
 export const INNER_OUTER_CORE_BOUNDARY_KM = 5180;
 
-/** Temperatures bracketing each deep layer, K. */
-export const UPPER_MANTLE_TOP_TEMPERATURE_K = SURFACE_TEMPERATURE_K + 700;
-export const UPPER_MANTLE_BASE_TEMPERATURE_K = SURFACE_TEMPERATURE_K + 1100;
+/**
+ * Temperature the convecting mantle would have if brought up to the surface without
+ * losing heat, K, and how fast it warms by compression on the way down, K/km. Together
+ * these are the upper-mantle adiabat: about 1390 °C at 100 km and 1470 °C at 300 km.
+ */
+export const MANTLE_POTENTIAL_TEMPERATURE_K = 273.15 + 1350;
+export const MANTLE_ADIABAT_K_PER_KM = 0.4;
+
+/** Temperatures bracketing each layer below the upper mantle, K. */
 export const LOWER_MANTLE_BASE_TEMPERATURE_K = SURFACE_TEMPERATURE_K + 4000;
 export const OUTER_CORE_TOP_TEMPERATURE_K = SURFACE_TEMPERATURE_K + 4400;
 export const INNER_CORE_TEMPERATURE_K = 5778;
@@ -289,6 +295,10 @@ export const TEMPERATURE_RAMP_CLAMP_RANGE = new Range(0.08, 0.95);
 
 /** Density the probe reports when it is on the ground rather than inside a layer, kg/m³. */
 export const TERRAIN_DENSITY_KG_M3 = 2720;
+
+/** Deepest the Crust screen reaches at its two closer zooms, km. */
+export const CRUST_ZOOM_DEPTH_KM = 80;
+export const LITHOSPHERE_ZOOM_DEPTH_KM = 300;
 
 // ── Plate motion (Plate Motion screen) ────────────────────────────────────────
 
@@ -333,6 +343,16 @@ export const LITHOSPHERIC_MANTLE_DENSITY_KG_M3 = 3400;
  * persistent excess density is slab pull.
  */
 export const SLAB_DENSITY_KG_M3 = 3450;
+
+/** Temperature of the slab's cold interior, K. */
+export const SLAB_TEMPERATURE_K = SURFACE_TEMPERATURE_K + 500;
+
+/** Density, kg/m³, and temperature, K, of the melt that feeds a volcanic arc. */
+export const MAGMA_DENSITY_KG_M3 = 2600;
+export const MAGMA_TEMPERATURE_K = 273.15 + 1200;
+
+/** Density of air at sea level, kg/m³. */
+export const AIR_DENSITY_KG_M3 = 1.2;
 
 /** Speed a plate moves at the boundary, m per million years — i.e. 15 mm/year. */
 export const PLATE_SPEED_M_PER_MYR = 15000;
@@ -399,18 +419,11 @@ export const RIDGE_TOP_M = -500;
 /** How long a spreading ridge runs before its new crust is labelled, Myr. */
 export const NEW_CRUST_LABEL_DELAY_MYR = 8.44;
 
-/** Elevations between which a continental collision roughens into individual peaks, m. */
-export const COLLISION_ELEVATION_RANGE_M = new Range(6000, 13000);
+/** Width of the thinned continental margin between new ocean floor and an old plate, m. */
+export const RIFT_MARGIN_WIDTH_M = 40000;
 
 /** Half-width of the modelled region, m. Crust is created and destroyed just outside it. */
 export const PLATE_X_LIMIT_M = 700000;
-
-/**
- * Coefficients of the simplified mantle geotherm T(d) = 273.15 + (a − b·d)·d, where d
- * is depth in metres. The quadratic term is radiogenic heating; see doc/model.md.
- */
-export const GEOTHERM_LINEAR_K_PER_M = 0.0175;
-export const GEOTHERM_QUADRATIC_K_PER_M2 = 3.04425e-9;
 
 /**
  * How long each kind of boundary runs before it stops, Myr. These are the times at
@@ -495,8 +508,8 @@ PlateTectonicsNamespace.register("PlateTectonicsConstants", {
   UPPER_LOWER_MANTLE_BOUNDARY_KM,
   MANTLE_CORE_BOUNDARY_KM,
   INNER_OUTER_CORE_BOUNDARY_KM,
-  UPPER_MANTLE_TOP_TEMPERATURE_K,
-  UPPER_MANTLE_BASE_TEMPERATURE_K,
+  MANTLE_POTENTIAL_TEMPERATURE_K,
+  MANTLE_ADIABAT_K_PER_KM,
   LOWER_MANTLE_BASE_TEMPERATURE_K,
   OUTER_CORE_TOP_TEMPERATURE_K,
   INNER_CORE_TEMPERATURE_K,
@@ -508,6 +521,8 @@ PlateTectonicsNamespace.register("PlateTectonicsConstants", {
   TEMPERATURE_RAMP_GAMMA,
   TEMPERATURE_RAMP_CLAMP_RANGE,
   TERRAIN_DENSITY_KG_M3,
+  CRUST_ZOOM_DEPTH_KM,
+  LITHOSPHERE_ZOOM_DEPTH_KM,
   CONTINENTAL_PLATE_DENSITY_KG_M3,
   CONTINENTAL_PLATE_TOP_M,
   CONTINENTAL_PLATE_BASE_M,
@@ -522,6 +537,10 @@ PlateTectonicsNamespace.register("PlateTectonicsConstants", {
   OLD_OCEANIC_PLATE_MANTLE_LITHOSPHERE_M,
   LITHOSPHERIC_MANTLE_DENSITY_KG_M3,
   SLAB_DENSITY_KG_M3,
+  SLAB_TEMPERATURE_K,
+  MAGMA_DENSITY_KG_M3,
+  MAGMA_TEMPERATURE_K,
+  AIR_DENSITY_KG_M3,
   PLATE_SPEED_M_PER_MYR,
   SUBDUCTION_ARC_RADII_M,
   SUBDUCTION_ARC_ANGLE_FRACTIONS,
@@ -538,10 +557,8 @@ PlateTectonicsNamespace.register("PlateTectonicsConstants", {
   ARC_X_DECAY_M,
   RIDGE_TOP_M,
   NEW_CRUST_LABEL_DELAY_MYR,
-  COLLISION_ELEVATION_RANGE_M,
+  RIFT_MARGIN_WIDTH_M,
   PLATE_X_LIMIT_M,
-  GEOTHERM_LINEAR_K_PER_M,
-  GEOTHERM_QUADRATIC_K_PER_M2,
   COLLISION_TIME_LIMIT_MYR,
   RIFTING_TIME_LIMIT_MYR,
   SUBDUCTION_TIME_LIMIT_MYR,

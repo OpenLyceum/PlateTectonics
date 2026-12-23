@@ -21,10 +21,11 @@
  */
 
 import type { TReadOnlyProperty } from "scenerystack/axon";
-import type { Vector2 } from "scenerystack/dot";
-import { DragListener, KeyboardListener, type Node } from "scenerystack/scenery";
+import { KeyboardDragListener, type Node } from "scenerystack/scenery";
 import { MAP_KEYBOARD_STEP_PIXELS } from "../PlateTectonicsConstants.js";
+import { createParentDragListener } from "./createParentDragListener.js";
 import type { MapProjection } from "./MapProjection.js";
+import { KEYBOARD_DRAG_OPTIONS } from "./PlateTectonicsViewConstants.js";
 
 export type AttachMapNavigationOptions = {
   projection: MapProjection;
@@ -47,47 +48,26 @@ export function attachMapNavigation<T extends Node>(target: T, options: AttachMa
     target.accessibleHelpText = accessibleHelpTextProperty;
   }
 
-  let lastPoint: Vector2 | null = null;
-
   target.addInputListener(
-    new DragListener({
-      start: (event) => {
-        lastPoint = event.pointer.point.copy();
-      },
-      drag: (event) => {
-        if (!lastPoint) {
-          return;
-        }
-        const point = event.pointer.point;
-        const degreesPerPixel = projection.degreesPerPixel;
+    createParentDragListener(target, {
+      drag: (_point, delta) => {
         // Drag right ⇒ the map travels right ⇒ the centre longitude moves west.
         // Drag down ⇒ the map travels down ⇒ the centre latitude moves north.
-        projection.panBy(-(point.x - lastPoint.x) * degreesPerPixel, (point.y - lastPoint.y) * degreesPerPixel);
-        lastPoint = point.copy();
-      },
-      end: () => {
-        lastPoint = null;
+        projection.panBy(-delta.x * projection.degreesPerPixel, delta.y * projection.degreesPerPixel);
       },
     }),
   );
 
   target.addInputListener(
-    new KeyboardListener({
-      keys: ["arrowLeft", "arrowRight", "arrowUp", "arrowDown"],
-      fireOnHold: true,
-      fire: (_event, keysPressed) => {
+    new KeyboardDragListener({
+      ...KEYBOARD_DRAG_OPTIONS,
+      dragDelta: MAP_KEYBOARD_STEP_PIXELS,
+      shiftDragDelta: MAP_KEYBOARD_STEP_PIXELS / 4,
+      drag: (_event, listener) => {
         // A fixed number of view pixels rather than of degrees, so one press covers
         // the same distance on screen however far the map is zoomed in.
-        const step = MAP_KEYBOARD_STEP_PIXELS * projection.degreesPerPixel;
-        if (keysPressed === "arrowLeft") {
-          projection.panBy(-step, 0);
-        } else if (keysPressed === "arrowRight") {
-          projection.panBy(step, 0);
-        } else if (keysPressed === "arrowUp") {
-          projection.panBy(0, step);
-        } else if (keysPressed === "arrowDown") {
-          projection.panBy(0, -step);
-        }
+        const { x, y } = listener.modelDelta;
+        projection.panBy(x * projection.degreesPerPixel, -y * projection.degreesPerPixel);
       },
     }),
   );

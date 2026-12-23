@@ -16,6 +16,7 @@ import type { Bounds2, Vector2 } from "scenerystack/dot";
 import { combineOptions, type StrictOmit } from "scenerystack/phet-core";
 import { CanvasNode, type CanvasNodeOptions } from "scenerystack/scenery";
 import type { CrossSectionScale } from "../../common/model/CrossSectionScale.js";
+import { mantleAdiabatK, typicalGeothermK } from "../../common/model/MantleGeotherm.js";
 import { paintArrowHead } from "../../common/view/CanvasArrows.js";
 import { materialFill } from "../../common/view/EarthMaterial.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
@@ -23,11 +24,11 @@ import {
   LITHOSPHERIC_MANTLE_DENSITY_KG_M3,
   MANTLE_DENSITY_KG_M3,
   SLAB_DENSITY_KG_M3,
+  SLAB_TEMPERATURE_K,
   SURFACE_TEMPERATURE_K,
 } from "../../PlateTectonicsConstants.js";
-import { arcSectionShape, boundaryGeometry, type PlateOutline } from "../model/PlateGeometry.js";
+import { arcSectionShape, boundaryGeometry, newFloorBand, type PlateOutline } from "../model/PlateGeometry.js";
 import type { PlateMotionModel } from "../model/PlateMotionModel.js";
-import { simpleMantleTemperatureK } from "../model/PlateThermal.js";
 import { plateProperties } from "../model/PlateType.js";
 
 /** Length of the motion arrows drawn on each plate, view pixels. */
@@ -155,6 +156,17 @@ export class PlateMotionCanvasNode extends CanvasNode {
     this.paintPlate(context, geometry.left, left, mode);
     this.paintPlate(context, geometry.right, right, mode);
 
+    // Floor made at the ridge is ocean floor, whichever plate it is carried by.
+    context.fillStyle = materialFill(
+      mode,
+      plateProperties("youngOceanic").densityKgM3,
+      SURFACE_TEMPERATURE_K + 450,
+    ).toCSS();
+    for (const outline of [geometry.left, geometry.right]) {
+      const floor = newFloorBand(outline, geometry.newCrustHalfWidthM);
+      this.fillBand(context, floor.top, floor.base);
+    }
+
     // ── Magma, over the plates ────────────────────────────────────────────────
     // Painted last so the conduit reads as one continuous column from the slab to the
     // surface. Drawing it under the crust would hide its middle and make the arc look
@@ -260,10 +272,12 @@ export class PlateMotionCanvasNode extends CanvasNode {
 
     // Sampled in horizontal bands so the geotherm shows as a gradient rather than a
     // single flat colour — the whole point of the temperature mode.
+    // With plates over it, all that shows is below the rigid lid and so on the adiabat.
     const bandHeight = 4;
+    const mantleTemperatureK = surface ? mantleAdiabatK : typicalGeothermK;
     for (let y = topY; y < bounds.maxY; y += bandHeight) {
       const elevationM = scale.modelElevation(y + bandHeight / 2);
-      const temperatureK = simpleMantleTemperatureK(-elevationM);
+      const temperatureK = mantleTemperatureK(-elevationM / 1000);
       context.fillStyle = materialFill(mode, MANTLE_DENSITY_KG_M3, temperatureK).toCSS();
       context.fillRect(bounds.minX, y, bounds.width, bandHeight + 0.75);
     }
@@ -332,7 +346,7 @@ export class PlateMotionCanvasNode extends CanvasNode {
 
     // A slab is cold — that is why it is dense enough to sink, and why it stays rigid
     // far below the depth where the surrounding mantle does not.
-    context.fillStyle = materialFill(mode, SLAB_DENSITY_KG_M3, SURFACE_TEMPERATURE_K + 500).toCSS();
+    context.fillStyle = materialFill(mode, SLAB_DENSITY_KG_M3, SLAB_TEMPERATURE_K).toCSS();
     this.fillBand(context, upper, lower);
 
     // Arrow-heads down the centreline, showing which way it is going.

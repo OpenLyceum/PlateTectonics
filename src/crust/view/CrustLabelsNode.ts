@@ -31,9 +31,10 @@
 import { Multilink } from "scenerystack/axon";
 import { type Bounds2, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import { Node, type NodeOptions, Path, Text } from "scenerystack/scenery";
+import { Node, type NodeOptions, Path } from "scenerystack/scenery";
 import type { EARTH_LAYERS } from "../../common/model/EarthStructure.js";
 import { FONTS } from "../../common/PlateTectonicsViewConstants.js";
+import { HaloText } from "../../common/view/HaloText.js";
 import { RangeLabelNode } from "../../common/view/RangeLabelNode.js";
 import type { SectionPlacement } from "../../common/view/SectionPlacement.js";
 import { StringManager } from "../../i18n/StringManager.js";
@@ -153,12 +154,12 @@ export class CrustLabelsNode extends Node {
         }),
       );
       this.addChild(
-        new Text(section.seaLevelStringProperty, {
+        new HaloText(section.seaLevelStringProperty, {
           font: SEA_LEVEL_FONT,
           fill: PlateTectonicsColors.secondaryTextColorProperty,
           left: bounds.minX + 4,
           bottom: seaLevelStart.y - 2,
-          maxWidth: 90,
+          maxTextWidth: 90,
         }),
       );
     }
@@ -180,11 +181,11 @@ export class CrustLabelsNode extends Node {
         const surface = placement.modelToView((column.leftM + column.rightM) / 2, column.elevationM);
         const centreX = surface.x;
         const surfaceY = surface.y;
-        const label = new Text(name, {
+        const label = new HaloText(name, {
           font: BLOCK_LABEL_FONT,
           fill: PlateTectonicsColors.textColorProperty,
           centerX: centreX,
-          maxWidth: (bounds.width / model.columns.length) * 0.9,
+          maxTextWidth: (bounds.width / model.columns.length) * 0.9,
         });
 
         // A block standing above the water gets its name in the sky above it. A block

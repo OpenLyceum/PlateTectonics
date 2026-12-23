@@ -26,6 +26,10 @@ it("only toggles play with Alt+K when playback is available", () => {
     model.setPlate("left", "continental");
     model.setPlate("right", "oldOceanic");
     model.motionTypeProperty.value = "convergent";
+    // Choosing a motion starts the clock, so the first press pauses it.
+    expect(playing.value).toBe(true);
+    pressAltK();
+    expect(playing.value).toBe(false);
     pressAltK();
     expect(playing.value).toBe(true);
     pressAltK();

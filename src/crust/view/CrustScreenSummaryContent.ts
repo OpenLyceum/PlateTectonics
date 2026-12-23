@@ -19,6 +19,7 @@ import { Utterance } from "scenerystack/utterance-queue";
 import type { ColorMode } from "../../common/model/ColorMode.js";
 import { createSectionViewDescription } from "../../common/view/sectionViewDescription.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import { CRUST_ZOOM_DEPTH_KM, LITHOSPHERE_ZOOM_DEPTH_KM } from "../../PlateTectonicsConstants.js";
 import type { CrustModel, CrustZoom } from "../model/CrustModel.js";
 
 export class CrustScreenSummaryContent extends ScreenSummaryContent {
@@ -62,7 +63,12 @@ export class CrustScreenSummaryContent extends ScreenSummaryContent {
         a11y.extentEarthStringProperty,
       ],
       (zoom: CrustZoom, pattern: string, crust: string, lithosphere: string, earth: string) => {
-        const extent = zoom === "crust" ? crust : zoom === "lithosphere" ? lithosphere : earth;
+        const extent =
+          zoom === "crust"
+            ? StringUtils.fillIn(crust, { depth: CRUST_ZOOM_DEPTH_KM })
+            : zoom === "lithosphere"
+              ? StringUtils.fillIn(lithosphere, { depth: LITHOSPHERE_ZOOM_DEPTH_KM })
+              : earth;
         return StringUtils.fillIn(pattern, { extent });
       },
     );

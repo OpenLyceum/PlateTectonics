@@ -36,7 +36,7 @@
  * and interrupts the button so the press cannot also count as a click.
  */
 
-import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
+import { DerivedProperty } from "scenerystack/axon";
 import type { Vector2 } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
@@ -51,6 +51,7 @@ import { PANEL_CORNER_RADIUS } from "../../PlateTectonicsConstants.js";
 import type { Side } from "../model/BoundaryRules.js";
 import type { PlateMotionModel } from "../model/PlateMotionModel.js";
 import { PLATE_TYPES, type PlateType } from "../model/PlateType.js";
+import { plateNameProperty } from "./plateNameProperty.js";
 
 const TITLE_FONT = FONTS.SUBHEADING;
 const PIECE_FONT = FONTS.SMALL;
@@ -80,16 +81,6 @@ export type CrustDropTarget = {
   dragLayer: Node;
 };
 
-/** The name of one kind of crust, localized. */
-function nameProperty(type: PlateType): TReadOnlyProperty<string> {
-  const motion = StringManager.getInstance().getPlateMotionStrings();
-  return {
-    continental: motion.continentalStringProperty,
-    youngOceanic: motion.youngOceanicStringProperty,
-    oldOceanic: motion.oldOceanicStringProperty,
-  }[type];
-}
-
 /** The colour one kind of crust is painted in on the section, so the piece matches it. */
 function colorProperty(type: PlateType): typeof PlateTectonicsColors.continentalCrustColorProperty {
   return {
@@ -108,7 +99,7 @@ function pieceContent(type: PlateType): Node {
         fill: colorProperty(type),
         stroke: PlateTectonicsColors.panelBorderColorProperty,
       }),
-      new Text(nameProperty(type), { font: PIECE_FONT, fill: LIGHT_SURFACE_TEXT_FILL, maxWidth: 96 }),
+      new Text(plateNameProperty(type), { font: PIECE_FONT, fill: LIGHT_SURFACE_TEXT_FILL, maxWidth: 96 }),
     ],
   });
 }
@@ -129,7 +120,7 @@ export class CrustChooserPanel extends PlateTectonicsPanel {
 
     const buttons = PLATE_TYPES.map((type) => {
       const accessibleNameProperty = new DerivedProperty(
-        [a11y.crustPieceStringProperty, nameProperty(type)],
+        [a11y.crustPieceStringProperty, plateNameProperty(type)],
         (pattern: string, name: string) => StringUtils.fillIn(pattern, { name }),
       );
 
@@ -139,10 +130,7 @@ export class CrustChooserPanel extends PlateTectonicsPanel {
         baseColor: PlateTectonicsColors.controlSurfaceColorProperty,
         accessibleName: accessibleNameProperty,
         accessibleHelpText: a11y.crustPieceHelpStringProperty,
-        listener: () => {
-          // Picks the piece up, or puts it back down if it was already in hand.
-          model.armedPlateTypeProperty.value = model.armedPlateTypeProperty.value === type ? null : type;
-        },
+        listener: () => model.togglePiece(type),
       });
 
       // Nothing to place once the boundary is running. Both sides being full is *not* a
@@ -161,6 +149,8 @@ export class CrustChooserPanel extends PlateTectonicsPanel {
         [model.armedPlateTypeProperty],
         (armed: PlateType | null) => armed === type,
       );
+      // The same state for a screen reader: a toggle button that is pressed while in hand.
+      armedHereProperty.link((armedHere) => button.setPDOMAttribute("aria-pressed", armedHere));
       const highlight = new Rectangle(button.bounds.dilated(3), {
         stroke: PlateTectonicsColors.dropZoneActiveColorProperty,
         lineWidth: 3,
@@ -272,7 +262,7 @@ export class CrustChooserPanel extends PlateTectonicsPanel {
           // Past the threshold this is a drag, so the button's pending click is cancelled:
           // otherwise the release would both drop the piece and toggle it back out of hand.
           button.interruptSubtreeInput();
-          model.armedPlateTypeProperty.value = type;
+          model.pickUpPiece(type);
           carriedPiece = carriedPiece ?? this.createCarriedPiece(type);
           target.dragLayer.addChild(carriedPiece);
           carrying = true;

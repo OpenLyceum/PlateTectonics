@@ -39,10 +39,11 @@
 import type { TReadOnlyProperty } from "scenerystack/axon";
 import { type Bounds2, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
-import { Node, type NodeOptions, Path, type TColor, Text } from "scenerystack/scenery";
+import { Node, type NodeOptions, Path, type TColor } from "scenerystack/scenery";
 import type { PhetFont } from "scenerystack/scenery-phet";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { FONTS } from "../PlateTectonicsViewConstants.js";
+import { HaloText } from "./HaloText.js";
 import type { SectionPlacement } from "./SectionPlacement.js";
 
 /** Half-width of the crossbar at each end of a range, view pixels. */
@@ -161,7 +162,7 @@ export class RangeLabelNode extends Node {
 
     // Built first so its height is known: the layout turns on whether the name fits
     // between the two ends, which cannot be decided without measuring it.
-    const text = new Text(label, { font, fill, maxWidth: maxTextWidth });
+    const text = new HaloText(label, { font, fill, maxTextWidth });
     const layout = rangeLabelLayout(placement, topM, bottomM, viewBounds, text.height);
     this.layout = layout;
 
@@ -181,11 +182,15 @@ export class RangeLabelNode extends Node {
       // No room between the ends: the name goes out to the side, on a leader line back to
       // the middle of the range. The crossbars are dropped with it — at this size they
       // would be two marks a pixel apart, which reads as noise rather than as an extent.
-      const elbow = labelCenter.plusXY(COLLAPSED_DIAGONAL, -COLLAPSED_DIAGONAL);
-      const end = elbow.plusXY(COLLAPSED_HORIZONTAL, 0);
+      //
+      // Out to the right, unless the name would run off the section there.
+      const reach = COLLAPSED_DIAGONAL + COLLAPSED_HORIZONTAL + COLLAPSED_LABEL_GAP + text.width;
+      const side = labelCenter.x + reach > viewBounds.maxX ? -1 : 1;
+      const elbow = labelCenter.plusXY(side * COLLAPSED_DIAGONAL, -COLLAPSED_DIAGONAL);
+      const end = elbow.plusXY(side * COLLAPSED_HORIZONTAL, 0);
       shape.moveToPoint(labelCenter).lineToPoint(elbow).lineToPoint(end);
 
-      text.left = end.x + COLLAPSED_LABEL_GAP;
+      text.centerX = end.x + side * (COLLAPSED_LABEL_GAP + text.width / 2);
       text.centerY = end.y;
     } else {
       // The extent proper: a crossbar at each end, and the line between them broken where
@@ -206,13 +211,24 @@ export class RangeLabelNode extends Node {
     // straight across the legend and the navigation bar below it. The name has already
     // been pulled inside by the layout, so it needs no clip and keeps its full bounds for
     // anything that measures it.
-    const bar = new Path(shape, { stroke: fill, lineWidth: 1, clipArea: Shape.bounds(viewBounds) });
+    //
+    // The same halo goes behind it as behind the name, for the same reason.
+    const clipArea = Shape.bounds(viewBounds);
+    const barHalo = new Path(shape, {
+      stroke: PlateTectonicsColors.labelHaloColorProperty,
+      lineWidth: 3,
+      opacity: 0.6,
+      clipArea,
+    });
+    const bar = new Path(shape, { stroke: fill, lineWidth: 1, clipArea });
+    this.addChild(barHalo);
     this.addChild(bar);
     this.addChild(text);
 
     // The bar and the name link to the label's string and to sim-lifetime color Properties,
     // so this node owns their teardown: a plain dispose() releases the whole label.
     this.disposeRangeLabelNode = () => {
+      barHalo.dispose();
       bar.dispose();
       text.dispose();
     };

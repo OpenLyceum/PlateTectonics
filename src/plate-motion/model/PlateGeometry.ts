@@ -15,8 +15,8 @@
  *
  * ── The three behaviours ──────────────────────────────────────────────────────
  * **Rifting** — the plates separate at a steady rate and new ocean floor fills the gap
- * from a ridge at the axis. The ridge stands high because the rock there is hot; the
- * floor deepens away from it as it cools, which is why abyssal plains get deeper with
+ * from a ridge at the axis, whether what is splitting is an ocean or a continent. The
+ * ridge stands high because the rock there is hot; the floor deepens away from it as it cools, which is why abyssal plains get deeper with
  * distance from a spreading centre.
  *
  * **Subduction** — the denser plate bends over a hinge and descends along SlabCurve. It
@@ -39,7 +39,6 @@ import {
   ARC_X_DECAY_M,
   ARC_X_OFFSET_M,
   ARC_Z_PERIOD_FACTOR_M,
-  COLLISION_ELEVATION_RANGE_M,
   MAGMA_FILL_END_OLD_MYR,
   MAGMA_FILL_END_YOUNG_MYR,
   MAGMA_FILL_OCEANIC_SPEEDUP,
@@ -50,6 +49,7 @@ import {
   PLATE_SPEED_M_PER_MYR,
   PLATE_X_LIMIT_M,
   RIDGE_TOP_M,
+  RIFT_MARGIN_WIDTH_M,
 } from "../../PlateTectonicsConstants.js";
 import { behaviorFor, type MotionType, subductingSide } from "./BoundaryRules.js";
 import { crustThickness, lithosphereBaseM, type PlateType, plateProperties } from "./PlateType.js";
@@ -173,8 +173,14 @@ export type BoundaryGeometry = {
 /** How many points each polyline is sampled at. Enough to keep a bend smooth. */
 const SAMPLES = 40;
 
-/** Tightest a collision squeezes the crust: down to a quarter of its original width. */
-const MAX_SQUEEZE = 0.75;
+/**
+ * Tightest a collision squeezes the crust, as the fraction of its width it loses.
+ *
+ * Set so that a run ends with crust a little over 70 km thick under peaks of a little over
+ * 8 km, which is what the largest collision on Earth has built. Isostasy fixes the height
+ * once the thickness is known, so limiting the shortening is what limits the mountains.
+ */
+const MAX_SQUEEZE = 0.45;
 
 /** How quickly a collision approaches that limit, Myr. */
 const COLLISION_TIME_SCALE_MYR = 16;
@@ -239,6 +245,18 @@ export function elevationAtX(profile: readonly Vector2[], xM: number): number {
   }
   const span = after.x - before.x;
   return span === 0 ? before.y : before.y + ((after.y - before.y) * (xM - before.x)) / span;
+}
+
+/**
+ * The part of a plate's crust that has been made at the ridge, as the two edges of a band.
+ * Empty when there is none.
+ */
+export function newFloorBand(
+  outline: PlateOutline,
+  newCrustHalfWidthM: number,
+): { readonly top: readonly Vector2[]; readonly base: readonly Vector2[] } {
+  const isNew = (point: Vector2): boolean => newCrustHalfWidthM > 0 && Math.abs(point.x) <= newCrustHalfWidthM + 1;
+  return { top: outline.crustTop.filter(isNew), base: outline.crustBase.filter(isNew) };
 }
 
 // ── The magma chamber and the arc ─────────────────────────────────────────────
@@ -483,50 +501,75 @@ function flatOutline(type: PlateType, x0M: number, x1M: number): PlateOutline {
   };
 }
 
+/** What every spreading centre makes, whatever kind of plate it is splitting. */
+const NEW_FLOOR = plateProperties("youngOceanic");
+
 /**
- * Elevation of ocean floor of a given age, m.
+ * How far ocean floor of a given age has cooled towards its settled state, 0 to 1.
  *
- * New crust at the ridge is hot and therefore buoyant; as it cools it contracts and
- * sinks. The observed relationship goes as the square root of age, which is what a
- * cooling half-space gives, and it is the reason the ocean basins have the shape they do.
+ * Goes as the square root of age, which is what a cooling half-space gives.
  */
-function ridgeProfileM(ageMyr: number, floorM: number): number {
-  const settled = Math.min(1, Math.sqrt(Math.max(0, ageMyr) / NEW_CRUST_LABEL_DELAY_MYR));
-  return RIDGE_TOP_M + settled * (floorM - RIDGE_TOP_M);
+function coolingFraction(ageMyr: number): number {
+  return Math.min(1, Math.sqrt(Math.max(0, ageMyr) / NEW_CRUST_LABEL_DELAY_MYR));
 }
 
-/** The two plates drawing apart, with new ocean floor filling the gap behind them. */
+/** The three layer elevations of a column, m. */
+type Column = { readonly crustTopM: number; readonly crustBaseM: number; readonly lithosphereBaseM: number };
+
+/**
+ * A column of ocean floor of a given age.
+ *
+ * New crust at the ridge is hot and therefore buoyant; as it cools it contracts and sinks,
+ * and it is the reason the ocean basins have the shape they do. The crust is as thick as
+ * it was made, so its base sinks with its surface, while the rigid mantle under it starts
+ * from nothing at the axis and thickens as the cooling reaches deeper.
+ */
+function newFloorColumn(ageMyr: number): Column {
+  const cooled = coolingFraction(ageMyr);
+  const crustTopM = RIDGE_TOP_M + cooled * (NEW_FLOOR.crustTopM - RIDGE_TOP_M);
+  const crustBaseM = crustTopM - (NEW_FLOOR.crustTopM - NEW_FLOOR.crustBaseM);
+  return { crustTopM, crustBaseM, lithosphereBaseM: crustBaseM - cooled * NEW_FLOOR.mantleLithosphereM };
+}
+
+/**
+ * The two plates drawing apart, with new ocean floor filling the gap behind them.
+ *
+ * The floor is oceanic whatever it is splitting: melt rising at a spreading centre makes
+ * thin basaltic crust, so a continent that rifts gets an ocean between its halves and not
+ * more continent.
+ */
 function riftingGeometry(left: PlateType, right: PlateType, tMyr: number): BoundaryGeometry {
   const openingM = PLATE_SPEED_M_PER_MYR * tMyr;
-  const floorM = plateProperties(right).crustTopM;
 
-  // Each original plate is simply carried outward; the new floor between them is drawn
-  // as part of each plate's outline, deepening away from the axis with its age.
-  const newFloor = (sign: number): Vector2[] => {
-    const points: Vector2[] = [];
-    for (let i = 0; i <= SAMPLES; i++) {
-      const xM = (sign * openingM * i) / SAMPLES;
-      // Crust at the axis was made just now; crust at the outer edge of the new floor is
-      // as old as the rift. Age therefore grows *with* distance from the axis, which is
-      // what makes the sea floor deepen outwards rather than towards the ridge.
-      const ageMyr = (tMyr * i) / SAMPLES;
-      points.push(new Vector2(xM, ridgeProfileM(ageMyr, floorM)));
-    }
-    return points;
-  };
+  // The torn edge of each old plate tapers down to the new floor over a margin: the crust
+  // there was stretched thin before it broke. The margin grows with the opening, so a rift
+  // starts as a narrow valley and not as a notch that appears fully formed.
+  const marginM = Math.min(RIFT_MARGIN_WIDTH_M, openingM);
 
   const side = (type: PlateType, sign: number): PlateOutline => {
-    const { crustBaseM } = plateProperties(type);
-    const outerM = sign * PLATE_X_LIMIT_M;
-    const edgeM = sign * openingM;
-    const flat = flatOutline(type, edgeM, outerM);
-    return {
-      // The ridge profile runs from the axis out to the old plate's edge, then the old
-      // plate continues at its own elevation.
-      crustTop: [...newFloor(sign), ...flat.crustTop],
-      crustBase: [new Vector2(0, crustBaseM), ...flat.crustBase],
-      lithosphereBase: [new Vector2(0, lithosphereBaseM(type)), ...flat.lithosphereBase],
+    const crustTop: Vector2[] = [];
+    const crustBase: Vector2[] = [];
+    const lithosphereBase: Vector2[] = [];
+    const push = (distanceM: number, column: Column): void => {
+      crustTop.push(new Vector2(sign * distanceM, column.crustTopM));
+      crustBase.push(new Vector2(sign * distanceM, column.crustBaseM));
+      lithosphereBase.push(new Vector2(sign * distanceM, column.lithosphereBaseM));
     };
+
+    // Crust at the axis was made just now; crust at the outer edge of the new floor is as
+    // old as the rift. Age therefore grows *with* distance from the axis, which is what
+    // makes the sea floor deepen outwards rather than towards the ridge.
+    for (let i = 0; i <= SAMPLES; i++) {
+      push((openingM * i) / SAMPLES, newFloorColumn((tMyr * i) / SAMPLES));
+    }
+
+    // Then the old plate, carried outward at its own elevations.
+    const { crustTopM, crustBaseM } = plateProperties(type);
+    const old: Column = { crustTopM, crustBaseM, lithosphereBaseM: lithosphereBaseM(type) };
+    push(openingM + marginM, old);
+    push(PLATE_X_LIMIT_M, old);
+
+    return { crustTop, crustBase, lithosphereBase };
   };
 
   return {
@@ -674,8 +717,8 @@ function subductionGeometry(left: PlateType, right: PlateType, down: "left" | "r
  *
  * The crust shortens horizontally by a factor that grows with time and thickens by the
  * reciprocal of it, so each column keeps its cross-sectional area: rock is conserved, it
- * is just rearranged. Half the thickening goes up as mountains and half down as a root,
- * in the ratio isostasy demands.
+ * is just rearranged. One sixth of the thickening goes up as mountains and five sixths
+ * down as a root, the ratio isostasy demands.
  */
 function collisionGeometry(left: PlateType, right: PlateType, tMyr: number): BoundaryGeometry {
   // How hard the crust has been squeezed, 0 to just under 1. Grows and saturates, which
@@ -705,7 +748,7 @@ function collisionGeometry(left: PlateType, right: PlateType, tMyr: number): Bou
 
       // Airy: most of the extra thickness goes down as a root, not up as topography.
       const extraM = thicknessM - restThicknessM;
-      const elevationM = Math.min(COLLISION_ELEVATION_RANGE_M.max, crustTopM + extraM * (1 - COLLISION_ROOT_SHARE));
+      const elevationM = crustTopM + extraM * (1 - COLLISION_ROOT_SHARE);
 
       top.push(new Vector2(xM, elevationM));
       base.push(new Vector2(xM, elevationM - thicknessM));

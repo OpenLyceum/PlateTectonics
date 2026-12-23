@@ -34,7 +34,7 @@
 
 import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { type Bounds2, Vector2 } from "scenerystack/dot";
-import { Circle, DragListener, KeyboardListener, Line, Node, type NodeOptions } from "scenerystack/scenery";
+import { Circle, DragListener, KeyboardDragListener, Line, Node, type NodeOptions } from "scenerystack/scenery";
 import type { SectionPlacement } from "../../common/view/SectionPlacement.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import type { Side } from "../model/BoundaryRules.js";
@@ -165,15 +165,17 @@ export class PlateHandleNode extends Node {
     // Arrow keys move the clock in fixed steps rather than holding the handle out: a key
     // press is an event, not a duration, and a keyboard user should get the same amount of
     // history per press however long the browser takes to deliver the next one.
-    const keyboardListener = new KeyboardListener({
-      keys: ["arrowLeft", "arrowRight"],
-      fire: (_event, keysPressed) => {
+    const keyboardListener = new KeyboardDragListener({
+      keyboardDragDirection: "leftRight",
+      dragDelta: KEYBOARD_STEP_MYR,
+      shiftDragDelta: KEYBOARD_STEP_MYR / 4,
+      drag: (_event, listener) => {
         const sign = this.side === "left" ? -1 : 1;
-        const outward = (keysPressed === "arrowRight" ? 1 : -1) * sign;
+        const outward = Math.sign(listener.modelDelta.x) * sign;
         if (!this.chooseMotion(outward)) {
           return;
         }
-        model.advanceManual(this.towardChosenMotion(outward) * KEYBOARD_STEP_MYR);
+        model.advanceManual(this.towardChosenMotion(outward) * Math.abs(listener.modelDelta.x));
       },
     });
     this.addInputListener(keyboardListener);

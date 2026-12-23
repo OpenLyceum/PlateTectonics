@@ -212,6 +212,22 @@ beneath a block would make the block appear to float on something lighter than i
 The lookup is clamped at the table's fourth entry, the 25 km Moho (3381 kg/m³), so the
 topmost mantle value stands in for everything shallower.
 
+### How hot the mantle is
+
+Both schematic screens read the same upper-mantle geotherm (`MantleGeotherm.ts`), which has
+two parts because heat crosses the upper mantle in two ways. The rigid lithosphere
+*conducts*, so temperature climbs steeply through it. The mantle below *convects*, and
+stays close to an adiabat:
+
+```
+T(d) = 1350 °C + 0.4 °C/km · d
+```
+
+That gives about 1390 °C at 100 km and 1470 °C at 300 km. Inside the lid the temperature is
+linear from the top of the lid to the adiabat at its base. On this screen the lid runs from
+the base of the block to 100 km; on the Plate Motion screen it is the plate itself, from
+its surface to the base of its lithosphere. Radiogenic heating is ignored.
+
 ### What is named, and where
 
 Each shell and the user's own block carry an *extent* — a bar from the top of the range to
@@ -306,6 +322,15 @@ is what the screen used to do, erased that from density mode: a plate appeared t
 crust alone, floating on nothing, and the slab was invisible against the mantle it was
 descending through.
 
+### What the probe reads
+
+The probe reports the region under its tip, tested in the order the regions are drawn: air
+or sea water, crust, lithospheric mantle, slab, melt, asthenosphere. Densities are the
+painted ones. Temperature follows the geotherm above, except in the slab's cold interior
+(520 °C) and the melt (1200 °C), which are one value each. A real slab warms as it sinks
+and is coldest just inside its upper surface. In temperature mode the picture is coarser
+than the probe: each plate layer is painted at one representative temperature.
+
 ### What is allowed, and why
 
 | Motion | Plates | Result | Runs for |
@@ -381,6 +406,17 @@ a handle outward asks for a divergent boundary and inward for a convergent one, 
 asking for something this pairing cannot do is refused — the same refusal the boundary
 chooser makes, by the same rule.
 
+### New ocean floor
+
+A rift makes ocean floor whatever it is splitting, so a continent that rifts gets an ocean
+between its halves. The new crust is 6 km thick, stands at −500 m at the ridge and sinks to
+−4000 m as the square root of its age, and the rigid mantle under it thickens from nothing
+on the same curve. PhET's 8.44 Myr is kept as the time that takes; real floor is still
+sinking after 60 Myr. The torn edge of each old plate tapers down to the new floor over a
+40 km margin, narrower than most real ones.
+
+### Mountains
+
 In a collision the convergence has nowhere to go but up and down. Crust shortening to a
 fraction *f* of its width thickens by 1/*f*, conserving cross-sectional area — the model
 walks the material rather than the screen, so the conservation is exact rather than
@@ -388,6 +424,10 @@ approximate. About five sixths of the thickening goes down as a root and one six
 as topography — the 5:1 root-to-height ratio that Airy isostasy demands for continental
 crust (ρc/ρm = 2750/3300) — and is the reason mountain ranges have roots several times
 deeper than they are high.
+
+The shortening is limited so that a run ends with crust about 72 km thick under a range a
+little over 8 km high, close to the Himalaya and Tibet. The starting elevation of 3500 m is
+PhET's and is high for a continent, whose average is under 1 km.
 
 ### What this screen does not claim
 

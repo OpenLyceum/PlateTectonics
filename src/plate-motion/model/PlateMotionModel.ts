@@ -23,7 +23,7 @@
  * free, and what stops the picture depending on frame rate.
  *
  * ── Automatic and manual ──────────────────────────────────────────────────────
- * In automatic mode the clock runs itself and the motion is picked from a list. In
+ * In automatic mode the motion is picked from a list, which starts the clock. In
  * manual mode the clock does not tick at all — the user drags a handle on a plate and
  * *that* is what advances time, which is the screen's causal story: the ridge appears
  * because they pulled the plates apart, not because they chose the word "divergent".
@@ -35,7 +35,7 @@
  */
 
 import type { TReadOnlyProperty } from "scenerystack/axon";
-import { BooleanProperty, DerivedProperty, NumberProperty, Property } from "scenerystack/axon";
+import { BooleanProperty, DerivedProperty, Emitter, NumberProperty, Property } from "scenerystack/axon";
 import { Range, Vector2 } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
 import type { ColorMode } from "../../common/model/ColorMode.js";
@@ -58,6 +58,8 @@ import {
   subductingSide,
   timeLimitMyr,
 } from "./BoundaryRules.js";
+import { type BoundaryGeometry, boundaryGeometry, restingGeometry } from "./PlateGeometry.js";
+import { materialAt, type SectionMaterial } from "./PlateMaterial.js";
 import type { PlateType } from "./PlateType.js";
 
 /**
@@ -65,6 +67,13 @@ import type { PlateType } from "./PlateType.js";
  * the tip clears the left drop zone and its prompt, not just the tip itself.
  */
 const PROBE_START = new Vector2(-260000, -205000);
+
+/** One thing the user did while putting the two plates in place. */
+export type BoundaryEdit =
+  | { readonly type: "pickedUp" | "putDown"; readonly plate: PlateType }
+  | { readonly type: "placed"; readonly plate: PlateType; readonly side: Side }
+  | { readonly type: "cleared"; readonly side: Side }
+  | { readonly type: "newCrust" };
 
 /**
  * How fast the boundary runs while a handle is deflected by `fraction` of its travel,
@@ -104,6 +113,15 @@ export class PlateMotionModel implements TModel {
    * choice back through every input the sim supports, pointer and keyboard alike.
    */
   public readonly armedPlateTypeProperty = new Property<PlateType | null>(null);
+
+  /**
+   * Emits once per user edit, after every Property the edit touches has settled.
+   *
+   * For describing the edit in words: clearing the boundary changes five Properties one at
+   * a time, and a description built from any single one of them would catch the others
+   * half-way.
+   */
+  public readonly boundaryEditedEmitter = new Emitter<[BoundaryEdit]>({ parameters: [{ valueType: Object }] });
 
   /** Whether a boundary exists yet — state B. */
   public readonly hasBothPlatesProperty: TReadOnlyProperty<boolean>;
@@ -172,6 +190,9 @@ export class PlateMotionModel implements TModel {
     valueComparisonStrategy: "equalsFunction",
   });
 
+  /** Whether the ruler stands upright, to measure depths, rather than lying along the section. */
+  public readonly rulerIsVerticalProperty = new BooleanProperty(false);
+
   /** Where the probe's tip sits, in model metres (x across, elevation up). */
   public readonly probePositionProperty = new Property<Vector2>(PROBE_START, {
     valueComparisonStrategy: "equalsFunction",
@@ -215,6 +236,11 @@ export class PlateMotionModel implements TModel {
     this.motionTypeProperty.link((motion) => {
       if (motion !== null) {
         this._animationStartedProperty.value = true;
+        // In automatic mode the clock is what runs the boundary, so it starts with it. In
+        // manual mode there is no clock: the handles move the boundary.
+        if (!this.isManualModeProperty.value) {
+          this.timer.isPlayingProperty.value = true;
+        }
       }
     });
     this.hasBothPlatesProperty.link((hasBoth) => {
@@ -239,6 +265,46 @@ export class PlateMotionModel implements TModel {
     return side === "left" ? this.leftPlateTypeProperty.value : this.rightPlateTypeProperty.value;
   }
 
+  /** The boundary's shape at the current moment, or null until both plates are down. */
+  public get geometry(): BoundaryGeometry | null {
+    const left = this.leftPlateTypeProperty.value;
+    const right = this.rightPlateTypeProperty.value;
+    if (!(left && right)) {
+      return null;
+    }
+    const motion = this.motionTypeProperty.value;
+    return motion
+      ? boundaryGeometry(motion, left, right, this.timeMillionsOfYearsProperty.value)
+      : restingGeometry(left, right);
+  }
+
+  /** What is at a point of the section — what the probe reads. */
+  public materialAtPoint(xM: number, elevationM: number): SectionMaterial {
+    const geometry = this.geometry;
+    const left = this.leftPlateTypeProperty.value;
+    const right = this.rightPlateTypeProperty.value;
+    const boundary = geometry && left && right ? { geometry, left, right } : null;
+    return materialAt(boundary, xM, elevationM, this.showSeawaterProperty.value);
+  }
+
+  /** Takes a crust piece in hand, if it is not there already. */
+  public pickUpPiece(plate: PlateType): void {
+    if (this.armedPlateTypeProperty.value !== plate) {
+      this.armedPlateTypeProperty.value = plate;
+      this.boundaryEditedEmitter.emit({ type: "pickedUp", plate });
+    }
+  }
+
+  /** Picks a crust piece up, or puts it back down if it was already in hand. */
+  public togglePiece(plate: PlateType): void {
+    if (this.armedPlateTypeProperty.value === plate) {
+      this.armedPlateTypeProperty.value = null;
+      this.boundaryEditedEmitter.emit({ type: "putDown", plate });
+    } else {
+      this.pickUpPiece(plate);
+    }
+  }
+
   /**
    * Activates one of the two drop zones.
    *
@@ -258,10 +324,12 @@ export class PlateMotionModel implements TModel {
     if (armed !== null) {
       this.setPlate(side, armed);
       this.armedPlateTypeProperty.value = null;
+      this.boundaryEditedEmitter.emit({ type: "placed", plate: armed, side });
       return;
     }
     if (this.plateAt(side) !== null) {
       this.setPlate(side, null);
+      this.boundaryEditedEmitter.emit({ type: "cleared", side });
     }
   }
 
@@ -333,6 +401,11 @@ export class PlateMotionModel implements TModel {
 
   /** Clears the boundary back to empty, keeping the view settings. */
   public newCrust(): void {
+    this.clearBoundary();
+    this.boundaryEditedEmitter.emit({ type: "newCrust" });
+  }
+
+  private clearBoundary(): void {
     this._leftPlateTypeProperty.value = null;
     this._rightPlateTypeProperty.value = null;
     this.motionTypeProperty.value = null;
@@ -369,7 +442,7 @@ export class PlateMotionModel implements TModel {
 
   /** Resets all model state to its initial values (the Reset All button). */
   public reset(): void {
-    this.newCrust();
+    this.clearBoundary();
     this.isManualModeProperty.reset();
     this.speedProperty.reset();
     this.colorModeProperty.reset();
@@ -377,11 +450,13 @@ export class PlateMotionModel implements TModel {
     this.showSeawaterProperty.reset();
     this.sectionView.reset();
     this.rulerPositionProperty.reset();
+    this.rulerIsVerticalProperty.reset();
     this.probePositionProperty.reset();
   }
 
   /** Releases the derived properties, so a discarded screen can be collected. */
   public dispose(): void {
+    this.boundaryEditedEmitter.dispose();
     this.isFinishedProperty.dispose();
     this.timeLimitMyrProperty.dispose();
     this.subductingSideProperty.dispose();

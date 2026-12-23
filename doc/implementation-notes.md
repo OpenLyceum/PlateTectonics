@@ -406,6 +406,11 @@ own position — both ends projected on every move, setting its pixel length and
 which is exact at the ends and wrong by well under a tick in between, in exchange for
 keeping its numbers as real text.
 
+It also stands upright, because depth is what most of the questions on these screens are
+about and a horizontal ruler cannot measure it. That body is not a `RulerNode`: the flat
+section's vertical scale changes part-way down, so `UprightRulerBody` projects every tick on
+its own instead of spacing them evenly.
+
 ### Building the boundary
 
 Before anything can move there has to be a plate on each side, and the two ways of putting

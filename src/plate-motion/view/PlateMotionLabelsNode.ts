@@ -30,20 +30,23 @@
  * stops where the slab has passed beneath it.
  */
 
-import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
+import { DerivedStringProperty, Multilink, type TReadOnlyProperty } from "scenerystack/axon";
 import { Bounds2, Vector2 } from "scenerystack/dot";
+import { StringUtils } from "scenerystack/phetcommon";
 import { FireListener, Node, type NodeOptions, Rectangle, Text } from "scenerystack/scenery";
 import { CORNER_RADII, FONTS } from "../../common/PlateTectonicsViewConstants.js";
 import { BoundaryLineNode } from "../../common/view/BoundaryLineNode.js";
+import { HaloText } from "../../common/view/HaloText.js";
 import { RangeLabelNode } from "../../common/view/RangeLabelNode.js";
 import type { SectionPlacement } from "../../common/view/SectionPlacement.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
-import { PLATE_X_LIMIT_M } from "../../PlateTectonicsConstants.js";
+import { PLATE_X_LIMIT_M, RIFT_MARGIN_WIDTH_M } from "../../PlateTectonicsConstants.js";
 import type { Side } from "../model/BoundaryRules.js";
-import { type BoundaryGeometry, boundaryGeometry, elevationAtX, restingGeometry } from "../model/PlateGeometry.js";
+import { type BoundaryGeometry, elevationAtX } from "../model/PlateGeometry.js";
 import type { PlateMotionModel } from "../model/PlateMotionModel.js";
-import type { PlateType } from "../model/PlateType.js";
+import { PLATE_TYPES, type PlateType } from "../model/PlateType.js";
+import { plateNameProperty } from "./plateNameProperty.js";
 
 const FEATURE_FONT = FONTS.CAPTION;
 const EXTENT_FONT = FONTS.CAPTION;
@@ -68,6 +71,14 @@ const ZONE_BOTTOM_M = -90000;
 /** Where each plate's two extent bars sit, as a fraction of the half-width from the boundary. */
 const CRUST_LABEL_X_FRACTION = 1 / 6;
 const LITHOSPHERE_LABEL_X_FRACTION = 1 / 3;
+
+/**
+ * How far the two bars keep from a rift's torn edge, and how far out they are allowed to
+ * go, m. The second leaves room for a name between the bar and the edge of the section.
+ */
+const RIFT_LABEL_CLEARANCE_M = 20000;
+const CRUST_LABEL_MAX_XM = 590000;
+const LITHOSPHERE_LABEL_MAX_XM = 640000;
 
 /**
  * Elevation the "Mantle" label sits at before anything has deformed the plates, m.
@@ -173,14 +184,31 @@ export class PlateMotionLabelsNode extends Node {
     const zones: Node[] = [];
     const zoneVisuals: Node[] = [];
     const listeners: FireListener[] = [];
+    const zoneNames: { dispose: () => void }[] = [];
 
     for (const side of ["left", "right"] as const) {
       const visuals = new Node();
+
+      // The name says what the zone holds, because that is the state its button changes.
+      const plateProperty = side === "left" ? model.leftPlateTypeProperty : model.rightPlateTypeProperty;
+      const emptyName = side === "left" ? a11y.leftDropZoneEmptyStringProperty : a11y.rightDropZoneEmptyStringProperty;
+      const filledName =
+        side === "left" ? a11y.leftDropZoneFilledStringProperty : a11y.rightDropZoneFilledStringProperty;
+      const zoneName = DerivedStringProperty.deriveAny(
+        [plateProperty, emptyName, filledName, ...PLATE_TYPES.map(plateNameProperty)],
+        () => {
+          const plate = plateProperty.value;
+          return plate === null
+            ? emptyName.value
+            : StringUtils.fillIn(filledName.value, { name: plateNameProperty(plate).value });
+        },
+      );
+      zoneNames.push(zoneName);
       const zone = new Node({
         cursor: "pointer",
         children: [visuals],
         tagName: "button",
-        accessibleName: side === "left" ? a11y.leftDropZoneStringProperty : a11y.rightDropZoneStringProperty,
+        accessibleName: zoneName,
         accessibleHelpText:
           side === "left" ? a11y.leftDropZoneHelpStringProperty : a11y.rightDropZoneHelpStringProperty,
       });
@@ -213,6 +241,9 @@ export class PlateMotionLabelsNode extends Node {
       rebuild.dispose();
       for (const listener of listeners) {
         listener.dispose();
+      }
+      for (const zoneName of zoneNames) {
+        zoneName.dispose();
       }
     });
   }
@@ -318,9 +349,10 @@ export class PlateMotionLabelsNode extends Node {
     // The shape being labelled is the shape being painted — the painters make the same
     // call, and a label built from a different instant would drift off its feature.
     const motion = model.motionTypeProperty.value;
-    const geometry = motion
-      ? boundaryGeometry(motion, left, right, model.timeMillionsOfYearsProperty.value)
-      : restingGeometry(left, right);
+    const geometry = model.geometry;
+    if (!geometry) {
+      return;
+    }
 
     // ── The structure of each plate ───────────────────────────────────────────
     this.addPlateExtents("left", left, geometry);
@@ -345,9 +377,12 @@ export class PlateMotionLabelsNode extends Node {
         this.addLabel(motionStrings.arcStringProperty, arc.xM, arc.baseM + arc.heightM, -16);
       }
     } else if (behavior === "rifting") {
+      // The new floor is named just under the axis, where it is made. Both plates' own bars
+      // have been carried outwards by then, so it is the one spot nothing else needs.
       this.addLabel(motionStrings.ridgeStringProperty, 0, 0, -26);
       if (geometry.hasNewCrust) {
-        this.addLabel(motionStrings.newCrustLabelStringProperty, geometry.newCrustHalfWidthM * 0.6, -4000, 14);
+        const baseM = elevationAtX(geometry.right.crustBase, 0);
+        this.addLabel(motionStrings.newCrustLabelStringProperty, 0, baseM, 10);
       }
     } else {
       const peakM = Math.max(...geometry.left.crustTop.map((point) => point.y));
@@ -361,6 +396,9 @@ export class PlateMotionLabelsNode extends Node {
    * Both start at the top of the crust — the lithosphere's top *is* the crust's top — so
    * they are put at different distances from the boundary, or the two bars would be drawn
    * one on top of the other with their names overlapping.
+   *
+   * In a rift both follow the old plate outwards. Left where they start, they would soon be
+   * standing on new floor and calling it continent.
    */
   private addPlateExtents(side: Side, type: PlateType, geometry: BoundaryGeometry): void {
     const motion = StringManager.getInstance().getPlateMotionStrings();
@@ -374,7 +412,11 @@ export class PlateMotionLabelsNode extends Node {
       oldOceanic: motion.oldOceanicCrustLabelStringProperty,
     };
 
-    const crustXM = sign * CRUST_LABEL_X_FRACTION * PLATE_X_LIMIT_M;
+    const spacingM = (LITHOSPHERE_LABEL_X_FRACTION - CRUST_LABEL_X_FRACTION) * PLATE_X_LIMIT_M;
+    const tornEdgeM =
+      geometry.ridgeAxisM === null ? 0 : geometry.newCrustHalfWidthM + RIFT_MARGIN_WIDTH_M + RIFT_LABEL_CLEARANCE_M;
+    const crustDistanceM = Math.min(CRUST_LABEL_MAX_XM, Math.max(CRUST_LABEL_X_FRACTION * PLATE_X_LIMIT_M, tornEdgeM));
+    const crustXM = sign * crustDistanceM;
     this.contentLayer.addChild(
       new RangeLabelNode({
         placement: this.placement,
@@ -387,7 +429,7 @@ export class PlateMotionLabelsNode extends Node {
       }),
     );
 
-    const lithosphereXM = sign * LITHOSPHERE_LABEL_X_FRACTION * PLATE_X_LIMIT_M;
+    const lithosphereXM = sign * Math.min(LITHOSPHERE_LABEL_MAX_XM, crustDistanceM + spacingM);
     this.contentLayer.addChild(
       new RangeLabelNode({
         placement: this.placement,
@@ -568,12 +610,12 @@ export class PlateMotionLabelsNode extends Node {
   private addLabel(text: TReadOnlyProperty<string>, xM: number, elevationM: number, offsetY: number): void {
     const anchor = this.placement.modelToView(xM, elevationM);
     this.contentLayer.addChild(
-      new Text(text, {
+      new HaloText(text, {
         font: FEATURE_FONT,
         fill: PlateTectonicsColors.textColorProperty,
         centerX: anchor.x,
         centerY: anchor.y + offsetY,
-        maxWidth: 180,
+        maxTextWidth: 180,
       }),
     );
   }

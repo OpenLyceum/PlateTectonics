@@ -24,6 +24,17 @@ export const FONTS = {
   PREFERENCES_TITLE: new PhetFont({ size: 18, weight: "bold" }),
 } as const;
 
+/**
+ * How the arrow and WASD keys move something across a picture: view pixels per press, the
+ * finer step with Shift held, and the repeat while a key is down, ms.
+ */
+export const KEYBOARD_DRAG_OPTIONS = {
+  dragDelta: 8,
+  shiftDragDelta: 2,
+  moveOnHoldDelay: 400,
+  moveOnHoldInterval: 100,
+} as const;
+
 /** Gaps between controls, swatches, and sections, in screen pixels. */
 export const SPACING = {
   HAIRLINE: 1,

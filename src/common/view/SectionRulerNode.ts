@@ -37,25 +37,34 @@
  * which keeps its ends on the two points it is measuring between instead of drawing a
  * legible ruler that would be lying about the distance.
  *
+ * ── Standing upright ──────────────────────────────────────────────────────────
+ * Lying along the section it measures distance across. Depth and thickness run the other
+ * way, on a scale that is usually not the same one, so the ruler also turns upright: see
+ * UprightRulerBody, which projects every tick through the vertical scale. The button at
+ * the zero end switches between the two.
+ *
  * Draggable by pointer and by keyboard, following the same pattern as EarthProbeNode.
  */
 
-import type { Property, TReadOnlyProperty } from "scenerystack/axon";
+import { DerivedProperty, type Property, type TReadOnlyProperty } from "scenerystack/axon";
 import { type Bounds2, Matrix3, roundSymmetric, Vector2 } from "scenerystack/dot";
-import { DragListener, KeyboardListener, Node, type NodeOptions } from "scenerystack/scenery";
+import { Shape } from "scenerystack/kite";
+import { StringUtils } from "scenerystack/phetcommon";
+import { Circle, FireListener, KeyboardDragListener, Node, type NodeOptions, Path } from "scenerystack/scenery";
 import { RulerNode } from "scenerystack/scenery-phet";
+import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
-import { FONTS } from "../PlateTectonicsViewConstants.js";
+import { createParentDragListener } from "../createParentDragListener.js";
+import { FONTS, KEYBOARD_DRAG_OPTIONS } from "../PlateTectonicsViewConstants.js";
 import type { SectionPlacement } from "./SectionPlacement.js";
+import { describeSectionPoint, sectionPointDependencies } from "./sectionPointDescription.js";
+import { createUprightRulerBody, UPRIGHT_RULER_WIDTH } from "./UprightRulerBody.js";
 
 const TICK_FONT = FONTS.RULER_TICK;
 const UNITS_FONT = FONTS.RULER_TICK;
 
 /** Height of the ruler's body, view pixels. */
 const RULER_HEIGHT = 26;
-
-/** View pixels the ruler moves per arrow-key press. */
-const KEYBOARD_STEP_PIXELS = 8;
 
 /**
  * Width allowed for one character of a tick label, view pixels.
@@ -149,6 +158,39 @@ export function fitTickLabels(values: readonly string[], pixelLength: number): T
   };
 }
 
+/** Radius of the button that turns the ruler, view pixels. */
+const TURN_BUTTON_RADIUS = 9;
+
+/** Where that button sits against the zero end: clear of the body in either position. */
+const FLAT_BUTTON_OFFSET = new Vector2(TURN_BUTTON_RADIUS, RULER_HEIGHT + TURN_BUTTON_RADIUS + 3);
+const UPRIGHT_BUTTON_OFFSET = new Vector2(UPRIGHT_RULER_WIDTH + TURN_BUTTON_RADIUS + 3, TURN_BUTTON_RADIUS);
+
+/** A round button with a quarter-turn arrow on it. */
+function createTurnButton(): Node {
+  const strings = StringManager.getInstance().getBlockViewA11yStrings();
+  const arcRadius = TURN_BUTTON_RADIUS * 0.5;
+  const arrow = new Shape()
+    .arc(0, 0, arcRadius, Math.PI, 0.35 * Math.PI)
+    .moveTo(-arcRadius - 2.5, -0.5)
+    .lineTo(-arcRadius, 2.5)
+    .lineTo(-arcRadius + 2.5, -0.5);
+  return new Node({
+    cursor: "pointer",
+    children: [
+      new Circle(TURN_BUTTON_RADIUS, {
+        fill: PlateTectonicsColors.controlSurfaceColorProperty,
+        stroke: PlateTectonicsColors.panelBorderColorProperty,
+      }),
+      new Path(arrow, { stroke: PlateTectonicsColors.controlSurfaceTextColorProperty, lineWidth: 1.5 }),
+    ],
+    touchArea: Shape.circle(0, 0, TURN_BUTTON_RADIUS + 6),
+    tagName: "button",
+    accessibleName: strings.rulerTurnStringProperty,
+    accessibleHelpText: strings.rulerTurnHelpStringProperty,
+    focusHighlight: Shape.circle(0, 0, TURN_BUTTON_RADIUS + 4),
+  });
+}
+
 export type SectionRulerNodeOptions = {
   /** How the ruler reaches the picture. Replaced when the view or the zoom changes. */
   placement: SectionPlacement;
@@ -159,7 +201,7 @@ export type SectionRulerNodeOptions = {
   /** Model metres between labelled ticks. Must divide `lengthM`. */
   majorTickM: number;
 
-  /** Where the ruler's left end may go, in view coordinates. */
+  /** Where the ruler's zero end may go, in view coordinates. */
   dragBounds: Bounds2;
 
   /** Localized "km". */
@@ -181,7 +223,18 @@ export class SectionRulerNode extends Node {
    */
   public readonly refreshPosition: () => void;
 
-  public constructor(positionProperty: Property<Vector2>, providedOptions: SectionRulerNodeOptions) {
+  /**
+   * Switches the ruler between lying along the section and standing upright. Listed beside
+   * the ruler in the screen's `pdomOrder`, so it is reached and pressed from the keyboard
+   * like any other button.
+   */
+  public readonly turnButton: Node;
+
+  public constructor(
+    positionProperty: Property<Vector2>,
+    isVerticalProperty: Property<boolean>,
+    providedOptions: SectionRulerNodeOptions,
+  ) {
     const { placement, lengthM, majorTickM, dragBounds, unitsStringProperty, ...nodeOptions } = providedOptions;
 
     super({ cursor: "pointer", ...nodeOptions });
@@ -204,8 +257,40 @@ export class SectionRulerNode extends Node {
     // every step of a drag.
     let ruler: RulerNode | null = null;
 
+    /** The upright body, when that is what is showing. Rebuilt and disposed the same way. */
+    let uprightBody: Node | null = null;
+
+    /** Rebuilds the ruler standing up, with its zero at the model position. */
+    const rebuildUpright = (): void => {
+      uprightBody = createUprightRulerBody(
+        currentPlacement,
+        positionProperty.value,
+        lengthM,
+        majorTickM,
+        unitsStringProperty,
+      );
+      body.visible = uprightBody !== null;
+      if (uprightBody) {
+        body.translation = Vector2.ZERO;
+        body.addChild(uprightBody);
+      }
+    };
+
     /** Rebuilds the ruler at the pixel length the section currently gives it. */
     const rebuild = (): void => {
+      uprightBody?.disposeSubtree();
+      uprightBody = null;
+      ruler?.dispose();
+      ruler = null;
+
+      const zero = currentPlacement.modelToView(positionProperty.value.x, positionProperty.value.y);
+      this.turnButton.center = zero.plus(isVerticalProperty.value ? UPRIGHT_BUTTON_OFFSET : FLAT_BUTTON_OFFSET);
+
+      if (isVerticalProperty.value) {
+        rebuildUpright();
+        return;
+      }
+
       const position = positionProperty.value;
       const left = currentPlacement.modelToView(position.x, position.y);
       const right = currentPlacement.modelToView(position.x + lengthM, position.y);
@@ -229,7 +314,6 @@ export class SectionRulerNode extends Node {
       const spacing = bodyLength / (tickValues.length - 1);
       const fit = fitTickLabels(tickValues, bodyLength);
 
-      ruler?.dispose();
       ruler = new RulerNode(bodyLength, RULER_HEIGHT, spacing, fit.labels, unitsStringProperty, {
         insetsWidth: 0,
         majorTickFont: TICK_FONT,
@@ -257,20 +341,57 @@ export class SectionRulerNode extends Node {
 
     this.refreshPosition = rebuild;
 
-    positionProperty.link(() => rebuild());
+    // Described by where its zero is and which way it runs from there.
+    const blockViewStrings = StringManager.getInstance().getBlockViewA11yStrings();
+    const description = DerivedProperty.deriveAny(
+      [
+        positionProperty,
+        isVerticalProperty,
+        blockViewStrings.rulerFlatStringProperty,
+        blockViewStrings.rulerUprightStringProperty,
+        ...sectionPointDependencies(),
+      ],
+      () =>
+        StringUtils.fillIn(
+          isVerticalProperty.value
+            ? blockViewStrings.rulerUprightStringProperty.value
+            : blockViewStrings.rulerFlatStringProperty.value,
+          describeSectionPoint(positionProperty.value),
+        ),
+    );
+    this.accessibleParagraph = description;
+    const announcePosition = (): void => this.addAccessibleObjectResponse(description.value);
 
-    /** Moves the ruler so its left end lands on a view point, clamped to the play area. */
+    // ── Turning it ────────────────────────────────────────────────────────────
+    this.turnButton = createTurnButton();
+    this.addChild(this.turnButton);
+    const turnListener = new FireListener({
+      fire: () => {
+        isVerticalProperty.value = !isVerticalProperty.value;
+        announcePosition();
+      },
+    });
+    this.turnButton.addInputListener(turnListener);
+
+    positionProperty.link(rebuild);
+    isVerticalProperty.lazyLink(rebuild);
+
+    /** Moves the ruler so its zero lands on a view point, clamped to the play area. */
     const moveTo = (viewPoint: Vector2): void => {
       const clamped = dragBounds.closestPointTo(viewPoint);
       positionProperty.value = currentPlacement.viewToModel(clamped.x, clamped.y);
     };
 
-    const dragListener = new DragListener({
-      // The drag is applied to the ruler's left end rather than to wherever it was
-      // grabbed, so a ruler picked up by its middle jumps once. That is the same
-      // behaviour the probe has, and the alternative — carrying a grab offset through a
-      // non-uniform projection — does not stay consistent across a curved section.
-      drag: (event) => moveTo(this.globalToParentPoint(event.pointer.point)),
+    const zeroInView = (): Vector2 => currentPlacement.modelToView(positionProperty.value.x, positionProperty.value.y);
+
+    // Carried by its offset from the pointer, so it does not jump when picked up by its middle.
+    let grabOffset = Vector2.ZERO;
+    const dragListener = createParentDragListener(this, {
+      start: (point) => {
+        grabOffset = zeroInView().minus(point);
+      },
+      drag: (point) => moveTo(point.plus(grabOffset)),
+      end: announcePosition,
     });
     this.addInputListener(dragListener);
 
@@ -280,26 +401,21 @@ export class SectionRulerNode extends Node {
     this.accessibleName = providedOptions.rulerAccessibleName;
     this.accessibleHelpText = providedOptions.rulerAccessibleHelpText;
 
-    const keyboardListener = new KeyboardListener({
-      keys: ["arrowLeft", "arrowRight", "arrowUp", "arrowDown"],
-      fire: (_event, keysPressed) => {
-        const left = currentPlacement.modelToView(positionProperty.value.x, positionProperty.value.y);
-        const step = KEYBOARD_STEP_PIXELS;
-        const delta =
-          keysPressed === "arrowLeft"
-            ? new Vector2(-step, 0)
-            : keysPressed === "arrowRight"
-              ? new Vector2(step, 0)
-              : keysPressed === "arrowUp"
-                ? new Vector2(0, -step)
-                : new Vector2(0, step);
-        moveTo(left.plus(delta));
-      },
+    const keyboardListener = new KeyboardDragListener({
+      ...KEYBOARD_DRAG_OPTIONS,
+      drag: (_event, listener) => moveTo(zeroInView().plus(listener.modelDelta)),
+      end: announcePosition,
     });
     this.addInputListener(keyboardListener);
 
     this.disposeEmitter.addListener(() => {
+      positionProperty.unlink(rebuild);
+      isVerticalProperty.unlink(rebuild);
+      uprightBody?.disposeSubtree();
       ruler?.dispose();
+      turnListener.dispose();
+      this.turnButton.disposeSubtree();
+      description.dispose();
       dragListener.dispose();
       keyboardListener.dispose();
     });

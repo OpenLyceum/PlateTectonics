@@ -27,7 +27,6 @@ import { SectionRulerNode } from "../../common/view/SectionRulerNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import {
-  MANTLE_DENSITY_KG_M3,
   PANEL_SPACING,
   PLATE_X_LIMIT_M,
   SCREEN_VIEW_MARGIN,
@@ -35,7 +34,6 @@ import {
 } from "../../PlateTectonicsConstants.js";
 import type { PlateTectonicsPreferencesModel } from "../../preferences/PlateTectonicsPreferencesModel.js";
 import type { PlateMotionModel } from "../model/PlateMotionModel.js";
-import { simpleMantleTemperatureK } from "../model/PlateThermal.js";
 import { CrustChooserPanel } from "./CrustChooserPanel.js";
 import { MotionTypeControlPanel } from "./MotionTypeControlPanel.js";
 import { PlateHandleNode } from "./PlateHandleNode.js";
@@ -165,26 +163,31 @@ export class PlateMotionScreenView extends ScreenView {
     }
 
     // ── The probe ─────────────────────────────────────────────────────────────
-    // Reads the mantle geotherm and a nominal mantle density. Unlike the Crust screen it
-    // does not resolve which plate it is inside: the plates here are moving shapes rather
-    // than columns with a well-defined interior, and a reading that flickered as a plate
-    // slid past would be worse than one that describes the medium they move through.
+    // Reads whatever is under its tip at this moment, so a slab can be compared with the
+    // mantle it is sinking through. The plates move under a probe that has been left
+    // standing, which is why the clock is among the things its reading depends on.
     const probe = new EarthProbeNode(model.probePositionProperty, {
       modelToView: (xM, elevationM) => placement().modelToView(xM, elevationM),
       viewToModel: (viewX, viewY) => placement().viewToModel(viewX, viewY),
       dragBounds: bounds,
-      temperatureAt: (_xM, elevationM) => simpleMantleTemperatureK(-elevationM),
-      densityAt: () => MANTLE_DENSITY_KG_M3,
-      readoutDependencies: [model.timeMillionsOfYearsProperty],
+      temperatureAt: (xM, elevationM) => model.materialAtPoint(xM, elevationM).temperatureK,
+      densityAt: (xM, elevationM) => model.materialAtPoint(xM, elevationM).densityKgM3,
+      readoutDependencies: [
+        model.leftPlateTypeProperty,
+        model.rightPlateTypeProperty,
+        model.motionTypeProperty,
+        model.timeMillionsOfYearsProperty,
+        model.showSeawaterProperty,
+      ],
       probeAccessibleHelpText: a11y.probeHelpStringProperty,
     });
     this.addChild(probe);
 
     // ── The ruler ─────────────────────────────────────────────────────────────
     // 300 km long, which is the depth the slab reaches before it leaves the bottom of
-    // the section — so a single placement of the ruler answers how deep subduction has
-    // got, which is the number this screen is asking the user to watch.
-    const ruler = new SectionRulerNode(model.rulerPositionProperty, {
+    // the section — so a single placement of the ruler stood upright answers how deep
+    // subduction has got, which is the number this screen is asking the user to watch.
+    const ruler = new SectionRulerNode(model.rulerPositionProperty, model.rulerIsVerticalProperty, {
       placement: placement(),
       lengthM: 300000,
       majorTickM: 100000,
@@ -293,6 +296,7 @@ export class PlateMotionScreenView extends ScreenView {
           ...handles,
           probe,
           ruler,
+          ruler.turnButton,
           ...motionPanel.focusOrder,
           ...timePanel.focusOrder,
           ...viewPanel.focusOrder,

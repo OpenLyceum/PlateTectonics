@@ -28,8 +28,9 @@ import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import {
   CRUST_BLOCK_HALF_WIDTH_M,
+  CRUST_ZOOM_DEPTH_KM,
   EARTH_RADIUS_KM,
-  LITHOSPHERE_THICKNESS_KM,
+  LITHOSPHERE_ZOOM_DEPTH_KM,
   PANEL_SPACING,
   SCREEN_VIEW_MARGIN,
   SECTION_VIEW_BOUNDS,
@@ -140,7 +141,7 @@ export class CrustScreenView extends ScreenView {
     // adjustable vertical stretch and there is otherwise no way to answer "how thick is
     // that". 150 km long: enough to span the deepest crustal root the thickness slider
     // reaches, which is the measurement this screen invites.
-    const ruler = new SectionRulerNode(model.rulerPositionProperty, {
+    const ruler = new SectionRulerNode(model.rulerPositionProperty, model.rulerIsVerticalProperty, {
       placement: this.placement(),
       lengthM: 150000,
       majorTickM: 50000,
@@ -244,6 +245,7 @@ export class CrustScreenView extends ScreenView {
         pdomOrder: [
           probe,
           ruler,
+          ruler.turnButton,
           ...crustPanel.focusOrder,
           ...viewPanel.focusOrder,
           ...zoomPanel.focusOrder,
@@ -285,12 +287,12 @@ export class CrustScreenView extends ScreenView {
         bounds,
         halfWidthM: VIEW_HALF_WIDTH_M,
         topM: RELIEF_TOP_M,
-        bottomM: -80000,
+        bottomM: -CRUST_ZOOM_DEPTH_KM * 1000,
         bandBottomM: RELIEF_BOTTOM_M,
         bandHeightFraction: RELIEF_BAND_FRACTION,
       });
     }
-    const bottomM = zoom === "lithosphere" ? -LITHOSPHERE_THICKNESS_KM * 3000 : -EARTH_RADIUS_KM * 1000;
+    const bottomM = zoom === "lithosphere" ? -LITHOSPHERE_ZOOM_DEPTH_KM * 1000 : -EARTH_RADIUS_KM * 1000;
     return new CrossSectionScale({
       bounds,
       halfWidthM: VIEW_HALF_WIDTH_M,

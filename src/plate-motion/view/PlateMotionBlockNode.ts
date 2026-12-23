@@ -29,6 +29,7 @@
 import { Multilink } from "scenerystack/axon";
 import { type Bounds2, Vector2 } from "scenerystack/dot";
 import type { Color } from "scenerystack/scenery";
+import { mantleAdiabatK, typicalGeothermK } from "../../common/model/MantleGeotherm.js";
 import {
   BLOCK_LAYER,
   type BlockBounds,
@@ -46,6 +47,7 @@ import {
   MANTLE_DENSITY_KG_M3,
   PLATE_X_LIMIT_M,
   SLAB_DENSITY_KG_M3,
+  SLAB_TEMPERATURE_K,
   SURFACE_TEMPERATURE_K,
 } from "../../PlateTectonicsConstants.js";
 import {
@@ -55,10 +57,10 @@ import {
   type BoundaryGeometry,
   boundaryGeometry,
   elevationAtX,
+  newFloorBand,
   type PlateOutline,
 } from "../model/PlateGeometry.js";
 import type { PlateMotionModel } from "../model/PlateMotionModel.js";
-import { simpleMantleTemperatureK } from "../model/PlateThermal.js";
 import { plateProperties } from "../model/PlateType.js";
 
 /** Horizontal bands the mantle backdrop is painted in, so its geotherm shows as a gradient. */
@@ -77,6 +79,7 @@ const SECTION_LAYER = {
   slab: BLOCK_LAYER.sectionRock + 1,
   lithosphere: BLOCK_LAYER.sectionRock + 2,
   crust: BLOCK_LAYER.sectionRock + 3,
+  newFloor: BLOCK_LAYER.sectionRock + 4,
   magma: BLOCK_LAYER.sectionFeature,
   volcanoes: BLOCK_LAYER.sectionFeature + 1,
   smoke: BLOCK_LAYER.sectionFeature + 2,
@@ -292,7 +295,7 @@ export class PlateMotionBlockNode extends EarthBlockNode {
     const mode = this.model.colorModeProperty.value;
     const geometry = this.geometry();
     if (!geometry) {
-      return materialFill(mode, MANTLE_DENSITY_KG_M3, simpleMantleTemperatureK(-elevationM));
+      return materialFill(mode, MANTLE_DENSITY_KG_M3, typicalGeothermK(-elevationM / 1000));
     }
 
     const outline = xM < 0 ? geometry.left : geometry.right;
@@ -304,7 +307,7 @@ export class PlateMotionBlockNode extends EarthBlockNode {
     if (elevationM >= elevationAtX(outline.lithosphereBase, xM)) {
       return materialFill(mode, LITHOSPHERIC_MANTLE_DENSITY_KG_M3, SURFACE_TEMPERATURE_K + 900);
     }
-    return materialFill(mode, MANTLE_DENSITY_KG_M3, simpleMantleTemperatureK(-elevationM));
+    return materialFill(mode, MANTLE_DENSITY_KG_M3, mantleAdiabatK(-elevationM / 1000));
   }
 
   protected get showWater(): boolean {
@@ -326,11 +329,16 @@ export class PlateMotionBlockNode extends EarthBlockNode {
     // section and then covered by whatever sits on top of it, rather than clipped to
     // below the ground: on the front face the plates and the water cover everything the
     // mantle should not show through, and a clip would cost a path per band.
+    //
+    // With plates over it, everything left showing is below the rigid lid, so it is on
+    // the adiabat. Without them the lid is part of what is painted.
+    const geometry = this.geometry();
+    const mantleTemperatureK = geometry ? mantleAdiabatK : typicalGeothermK;
     const bandHeight = (block.maxYM - block.minYM) / MANTLE_BANDS;
     for (let band = 0; band < MANTLE_BANDS; band++) {
       const topM = block.maxYM - band * bandHeight;
       const bottomM = topM - bandHeight;
-      const temperatureK = simpleMantleTemperatureK(-(topM + bottomM) / 2);
+      const temperatureK = mantleTemperatureK(-(topM + bottomM) / 2000);
       this.addFrontQuad(
         block.minXM,
         topM,
@@ -341,7 +349,6 @@ export class PlateMotionBlockNode extends EarthBlockNode {
       );
     }
 
-    const geometry = this.geometry();
     if (!geometry) {
       return;
     }
@@ -352,6 +359,17 @@ export class PlateMotionBlockNode extends EarthBlockNode {
 
     this.paintPlate(geometry.left, this.model.leftPlateTypeProperty.value, mode);
     this.paintPlate(geometry.right, this.model.rightPlateTypeProperty.value, mode);
+
+    // Floor made at the ridge is ocean floor, whichever plate it is carried by.
+    for (const outline of [geometry.left, geometry.right]) {
+      const floor = newFloorBand(outline, geometry.newCrustHalfWidthM);
+      this.addFrontBand(
+        floor.top,
+        floor.base,
+        materialFill(mode, plateProperties("youngOceanic").densityKgM3, SURFACE_TEMPERATURE_K + 450),
+        SECTION_LAYER.newFloor,
+      );
+    }
   }
 
   /** One plate: lithospheric mantle first, then the crust on top of it. */
@@ -413,12 +431,7 @@ export class PlateMotionBlockNode extends EarthBlockNode {
 
     // A slab is cold — that is why it is dense enough to sink, and why it stays rigid far
     // below the depth where the surrounding mantle does not.
-    this.addFrontBand(
-      upper,
-      lower,
-      materialFill(mode, SLAB_DENSITY_KG_M3, SURFACE_TEMPERATURE_K + 500),
-      SECTION_LAYER.slab,
-    );
+    this.addFrontBand(upper, lower, materialFill(mode, SLAB_DENSITY_KG_M3, SLAB_TEMPERATURE_K), SECTION_LAYER.slab);
   }
 
   /**

@@ -18,9 +18,9 @@
  */
 
 import type { TReadOnlyProperty } from "scenerystack/axon";
-import type { Vector2 } from "scenerystack/dot";
-import { DragListener, KeyboardDragListener, type Node } from "scenerystack/scenery";
+import { KeyboardDragListener, type Node } from "scenerystack/scenery";
 import { GLOBE_KEYBOARD_STEP_DEGREES } from "../PlateTectonicsConstants.js";
+import { createParentDragListener } from "./createParentDragListener.js";
 import type { GlobeProjection } from "./GlobeProjection.js";
 
 export type AttachGlobeRotationOptions = {
@@ -44,26 +44,12 @@ export function attachGlobeRotation<T extends Node>(target: T, options: AttachGl
     target.accessibleHelpText = accessibleHelpTextProperty;
   }
 
-  let lastPoint: Vector2 | null = null;
-
   target.addInputListener(
-    new DragListener({
-      start: (event) => {
-        lastPoint = event.pointer.point.copy();
-      },
-      drag: (event) => {
-        if (!lastPoint) {
-          return;
-        }
-        const point = event.pointer.point;
-        const degreesPerPixel = projection.degreesPerPixel;
+    createParentDragListener(target, {
+      drag: (_point, delta) => {
         // Drag right ⇒ the surface travels right ⇒ the centre longitude moves west.
         // Drag down ⇒ the surface travels down ⇒ the centre latitude moves north.
-        projection.rotateBy(-(point.x - lastPoint.x) * degreesPerPixel, (point.y - lastPoint.y) * degreesPerPixel);
-        lastPoint = point.copy();
-      },
-      end: () => {
-        lastPoint = null;
+        projection.rotateBy(-delta.x * projection.degreesPerPixel, delta.y * projection.degreesPerPixel);
       },
     }),
   );

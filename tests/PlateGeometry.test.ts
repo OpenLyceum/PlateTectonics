@@ -26,6 +26,7 @@ import {
   boundaryGeometry,
   chamberFullAtMyr,
   chamberFullness,
+  elevationAtX,
   type PlateOutline,
   restingGeometry,
 } from "../src/plate-motion/model/PlateGeometry.js";
@@ -144,6 +145,42 @@ describe("rifting", () => {
     expect(geometry.ridgeAxisM).toBe(0);
     expect(geometry.slab).toEqual([]);
     expect(geometry.volcanoes).toEqual([]);
+  });
+
+  it.each([
+    ["continental", "continental"],
+    ["youngOceanic", "oldOceanic"],
+  ] as const)("opens an ocean between %s and %s plates", (leftType, rightType) => {
+    // What a spreading centre makes is ocean floor, including inside a continent.
+    const tMyr = 20;
+    const geometry = boundaryGeometry("divergent", leftType, rightType, tMyr);
+    for (const [outline, sign] of [
+      [geometry.left, -1],
+      [geometry.right, 1],
+    ] as const) {
+      let previousM = Number.POSITIVE_INFINITY;
+      for (let i = 0; i <= 10; i++) {
+        const xM = (sign * geometry.newCrustHalfWidthM * i) / 10;
+        const topM = elevationAtX(outline.crustTop, xM);
+        expect(topM).toBeLessThan(0);
+        expect(topM).toBeLessThanOrEqual(previousM);
+        expect(topM - elevationAtX(outline.crustBase, xM)).toBeCloseTo(6000, 0);
+        previousM = topM;
+      }
+      expect(previousM).toBeCloseTo(-4000, 0);
+    }
+  });
+
+  it("carries the old continent outwards at its own height and thickness", () => {
+    const geometry = boundaryGeometry("divergent", "continental", "continental", 20);
+    const inlandM = geometry.newCrustHalfWidthM + 100000;
+    expect(elevationAtX(geometry.right.crustTop, inlandM)).toBeCloseTo(3500, 6);
+    expect(elevationAtX(geometry.right.crustBase, inlandM)).toBeCloseTo(-40000, 6);
+  });
+
+  it("opens gradually from the plates at rest", () => {
+    const geometry = boundaryGeometry("divergent", "continental", "continental", 0.001);
+    expect(elevationAtX(geometry.right.crustTop, 1000)).toBeCloseTo(3500, 6);
   });
 
   it("waits before calling the new floor new crust", () => {
@@ -279,9 +316,23 @@ describe("collision", () => {
     expect((nearBoundary as { y: number }).y).toBeGreaterThan((farField as { y: number }).y + 1000);
   });
 
-  it("keeps the range below the highest elevation the Earth sustains", () => {
-    const geometry = boundaryGeometry("convergent", both, both, COLLISION_TIME_LIMIT_MYR * 3);
-    expect(peakM(geometry.left)).toBeLessThanOrEqual(COLLISION_ELEVATION_MAX);
+  it("ends with mountains and crust the size of the Himalaya's", () => {
+    const { left } = boundaryGeometry("convergent", both, both, COLLISION_TIME_LIMIT_MYR);
+    const thicknessM = (left.crustTop[0]?.y ?? 0) - (left.crustBase[0]?.y ?? 0);
+    expect(peakM(left)).toBeGreaterThan(5000);
+    expect(peakM(left)).toBeLessThan(9000);
+    expect(thicknessM).toBeGreaterThan(60000);
+    expect(thicknessM).toBeLessThan(80000);
+  });
+
+  it("keeps the root five times deeper than the range is high, all the way through", () => {
+    const rest = restingGeometry(both, both).left;
+    for (const tMyr of [5, 20, COLLISION_TIME_LIMIT_MYR]) {
+      const { left } = boundaryGeometry("convergent", both, both, tMyr);
+      const upliftM = (left.crustTop[0]?.y ?? 0) - (rest.crustTop[0]?.y ?? 0);
+      const rootM = (rest.crustBase[0]?.y ?? 0) - (left.crustBase[0]?.y ?? 0);
+      expect(rootM / upliftM).toBeCloseTo(5, 6);
+    }
   });
 
   it("subducts nothing", () => {
@@ -290,9 +341,6 @@ describe("collision", () => {
     expect(geometry.ridgeAxisM).toBeNull();
   });
 });
-
-/** The cap the collision geometry clamps to, re-declared for readability above. */
-const COLLISION_ELEVATION_MAX = 13000;
 
 describe("the magma chamber and the arc", () => {
   const overriding: PlateType = "continental";

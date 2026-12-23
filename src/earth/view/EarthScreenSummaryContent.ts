@@ -82,16 +82,28 @@ export class EarthScreenSummaryContent extends ScreenSummaryContent {
       (list: string, withLayers: string, none: string) => (list === "" ? none : withLayers),
     );
 
-    // Which earthquake depths pass the filter.
+    // Which earthquake depths pass the filter. Said only while the layer is on: the filter
+    // keeps its setting without it, but then no earthquakes are shown at any depth.
     const depthDescriptionProperty = new DerivedStringProperty(
       [
+        model.showEarthquakesProperty,
         model.earthquakeDepthFilterProperty,
         a11y.depthDetails.allStringProperty,
         a11y.depthDetails.shallowStringProperty,
         a11y.depthDetails.intermediateStringProperty,
         a11y.depthDetails.deepStringProperty,
       ],
-      (filter: EarthquakeDepthFilter, all: string, shallow: string, intermediate: string, deep: string) => {
+      (
+        showEarthquakes: boolean,
+        filter: EarthquakeDepthFilter,
+        all: string,
+        shallow: string,
+        intermediate: string,
+        deep: string,
+      ) => {
+        if (!showEarthquakes) {
+          return "";
+        }
         if (filter === "shallow") {
           return shallow;
         }
@@ -133,6 +145,9 @@ export class EarthScreenSummaryContent extends ScreenSummaryContent {
 
     const depthUtterance = new Utterance();
     const onDepthChange = (): void => {
+      if (!model.showEarthquakesProperty.value) {
+        return;
+      }
       depthUtterance.alert = depthDescriptionProperty.value;
       this.addAccessibleContextResponse(depthUtterance);
     };

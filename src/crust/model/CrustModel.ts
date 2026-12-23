@@ -119,6 +119,9 @@ export class CrustModel implements TModel {
     valueComparisonStrategy: "equalsFunction",
   });
 
+  /** Whether the ruler stands upright, to measure thickness, rather than lying along the section. */
+  public readonly rulerIsVerticalProperty = new BooleanProperty(false);
+
   // ── The probe ───────────────────────────────────────────────────────────────
 
   /** Whether the probe is still in its toolbox rather than out in the cross-section. */
@@ -299,6 +302,7 @@ export class CrustModel implements TModel {
     this.zoomProperty.reset();
     this.sectionView.reset();
     this.rulerPositionProperty.reset();
+    this.rulerIsVerticalProperty.reset();
     this.probeInToolboxProperty.reset();
     this.probePositionProperty.reset();
 

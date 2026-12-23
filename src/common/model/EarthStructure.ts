@@ -21,13 +21,13 @@ import {
   INNER_CORE_TEMPERATURE_K,
   INNER_OUTER_CORE_BOUNDARY_KM,
   INNER_OUTER_CORE_DENSITY_KG_M3,
+  LITHOSPHERE_THICKNESS_KM,
   LOWER_MANTLE_BASE_TEMPERATURE_K,
   MANTLE_CORE_BOUNDARY_KM,
   OUTER_CORE_TOP_TEMPERATURE_K,
   UPPER_LOWER_MANTLE_BOUNDARY_KM,
-  UPPER_MANTLE_BASE_TEMPERATURE_K,
-  UPPER_MANTLE_TOP_TEMPERATURE_K,
 } from "../../PlateTectonicsConstants.js";
+import { lidGeothermK, mantleAdiabatK } from "./MantleGeotherm.js";
 
 /** The named concentric shells, outermost first. */
 export type EarthLayer = "crust" | "upperMantle" | "lowerMantle" | "outerCore" | "innerCore";
@@ -177,23 +177,23 @@ export function layerAt(depthKm: number, crustBaseDepthKm: number): EarthLayer {
 /**
  * Temperature at a given depth below the crust, K.
  *
- * Linear across each layer between the temperatures at its boundaries, except the inner
- * core, which is treated as isothermal. The real geotherm is not piecewise linear — the
- * mantle is nearly adiabatic and the boundary layers are steep — but the layer-boundary
- * temperatures are the ones worth reading off, and interpolating between them keeps the
- * color ramp continuous.
+ * The upper mantle is a conductive lid from the base of the crust to the base of the
+ * lithosphere, then the adiabat (see MantleGeotherm). Below it, linear across each layer
+ * between the temperatures at its boundaries, except the inner core, which is treated as
+ * isothermal: the layer-boundary temperatures are the ones worth reading off, and
+ * interpolating between them keeps the color ramp continuous.
  */
 export function layerTemperatureAt(depthKm: number, crustBaseDepthKm: number, crustBaseTemperatureK: number): number {
   if (depthKm < crustBaseDepthKm) {
     return crustBaseTemperatureK;
   }
   if (depthKm < UPPER_LOWER_MANTLE_BOUNDARY_KM) {
-    const t = (depthKm - crustBaseDepthKm) / Math.max(1, UPPER_LOWER_MANTLE_BOUNDARY_KM - crustBaseDepthKm);
-    return UPPER_MANTLE_TOP_TEMPERATURE_K + t * (UPPER_MANTLE_BASE_TEMPERATURE_K - UPPER_MANTLE_TOP_TEMPERATURE_K);
+    return lidGeothermK(depthKm, crustBaseDepthKm, crustBaseTemperatureK, LITHOSPHERE_THICKNESS_KM);
   }
   if (depthKm < MANTLE_CORE_BOUNDARY_KM) {
     const t = (depthKm - UPPER_LOWER_MANTLE_BOUNDARY_KM) / (MANTLE_CORE_BOUNDARY_KM - UPPER_LOWER_MANTLE_BOUNDARY_KM);
-    return UPPER_MANTLE_BASE_TEMPERATURE_K + t * (LOWER_MANTLE_BASE_TEMPERATURE_K - UPPER_MANTLE_BASE_TEMPERATURE_K);
+    const topTemperatureK = mantleAdiabatK(UPPER_LOWER_MANTLE_BOUNDARY_KM);
+    return topTemperatureK + t * (LOWER_MANTLE_BASE_TEMPERATURE_K - topTemperatureK);
   }
   if (depthKm < INNER_OUTER_CORE_BOUNDARY_KM) {
     const t = (depthKm - MANTLE_CORE_BOUNDARY_KM) / (INNER_OUTER_CORE_BOUNDARY_KM - MANTLE_CORE_BOUNDARY_KM);

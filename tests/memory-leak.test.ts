@@ -229,7 +229,7 @@ describe("PlateMotionLabelsNode releases the labels it rebuilds", () => {
       motion.oldOceanicCrustLabelStringProperty,
       motion.ridgeStringProperty,
       motion.dropRightStringProperty,
-      a11y.leftDropZoneStringProperty,
+      a11y.leftDropZoneEmptyStringProperty,
       a11y.rightDropZoneHelpStringProperty,
       PlateTectonicsColors.textColorProperty,
       PlateTectonicsColors.secondaryTextColorProperty,

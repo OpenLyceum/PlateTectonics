@@ -39,6 +39,7 @@ Forked from [SceneryStackTemplate](https://github.com/OpenLyceum/SceneryStackTem
 | `src/common/MapProjection.ts` | Equirectangular lon/lat ↔ view, plus the flat map's camera |
 | `src/common/GlobeProjection.ts` | Orthographic lon/lat ↔ view, plus the globe's camera |
 | `src/common/attachGlobeRotation.ts` | Drag and arrow keys → the globe's camera |
+| `src/common/createParentDragListener.ts` | Pointer drags in the target's parent frame; never subtract global pointer points |
 | `src/common/attachMapNavigation.ts` | Drag and arrow keys → the flat map's camera |
 | `src/common/PlateReconstruction.ts` | Euler-pole rotation, plate velocities, `MOTION_FRAMES` |
 | `src/common/data/dataTypes.ts` | Shapes of every dataset (hand-written) |
@@ -58,6 +59,7 @@ Forked from [SceneryStackTemplate](https://github.com/OpenLyceum/SceneryStackTem
 | `src/common/model/SectionViewModel.ts` | Flat section vs 3-D block, and the vertical exaggeration |
 | `src/common/model/EarthCurvature.ts` | Planar arc lengths → a point on the sphere (PhET's `convertToRadial`) |
 | `src/common/model/Isostasy.ts` | Airy elevation incl. water loading, crustal density, geotherm |
+| `src/common/model/MantleGeotherm.ts` | Conductive lid joined to an adiabat, shared by both schematic screens |
 | `src/common/model/EarthStructure.ts` | PREM density table, layer boundaries and temperatures |
 | `src/common/model/CrossSectionScale.ts` | Two-band model-metres → view-pixels mapping |
 | `src/common/view/EarthMaterial.ts` | The density and temperature colour ramps |
@@ -72,7 +74,9 @@ Forked from [SceneryStackTemplate](https://github.com/OpenLyceum/SceneryStackTem
 | `src/common/view/SectionPlacement.ts` | The one thing labels, the probe and the ruler need from a view |
 | `src/common/view/RangeLabelNode.ts` | An extent bar naming a layer — a measurement, not a caption |
 | `src/common/view/BoundaryLineNode.ts` | A dotted line along a surface, with an x window |
-| `src/common/view/SectionRulerNode.ts` | The draggable ruler |
+| `src/common/view/SectionRulerNode.ts` | The draggable ruler, and the button that turns it upright |
+| `src/common/view/UprightRulerBody.ts` | The upright ruler: every tick projected through the vertical scale |
+| `src/common/view/HaloText.ts` | Text readable over any rock colour; use it for every name on a picture |
 | `src/crust/view/CrustBlockNode.ts` | The Crust screen's 3-D block |
 | `src/plate-motion/view/PlateMotionBlockNode.ts` | The Plate Motion screen's 3-D block |
 | `src/crust/model/CrustModel.ts` | Crust screen state; the three floating blocks |
@@ -82,6 +86,7 @@ Forked from [SceneryStackTemplate](https://github.com/OpenLyceum/SceneryStackTem
 | `src/plate-motion/model/BoundaryRules.ts` | What is legal, what happens, which side subducts |
 | `src/plate-motion/model/SlabCurve.ts` | Arc-length-parameterised descending slab path |
 | `src/plate-motion/model/PlateGeometry.ts` | **The whole behaviour port**: `(motion, plates, t) → shape` |
+| `src/plate-motion/model/PlateMaterial.ts` | Which region a section point is in, its density and temperature (the probe) |
 | `src/plate-motion/model/PlateMotionModel.ts` | The three-state machine and the clock |
 | `src/plate-motion/view/PlateMotionCanvasNode.ts` | The painted boundary |
 | `src/plate-motion/view/CrustChooserPanel.ts` | The three crust pieces: press to pick one up, or drag it into a zone |
@@ -162,6 +167,7 @@ Deliberate departures from fleet conventions, kept here to explain them. No Bato
 | `tests/geophysicalData.test.ts` | Integrity of the generated datasets |
 | `tests/Isostasy.test.ts` | Airy elevation, both branches, and the density expression |
 | `tests/EarthStructure.test.ts` | PREM profile and the layer boundaries built on it |
+| `tests/MantleGeotherm.test.ts` | Upper-mantle temperature bounds; both screens agreeing |
 | `tests/CrossSectionScale.test.ts` | Two-band mapping, monotonicity, round trips |
 | `tests/EarthCurvature.test.ts` | The bend onto the sphere, and its inverse |
 | `tests/SceneCamera.test.ts` | Perspective projection, picking ray, framing solver |
@@ -178,6 +184,9 @@ Deliberate departures from fleet conventions, kept here to explain them. No Bato
 | `tests/BoundaryRules.test.ts` | All 9 pairings × 2 motions; which side subducts |
 | `tests/SlabCurve.test.ts` | Arc continuity and arc-length parameterisation |
 | `tests/PlateGeometry.test.ts` | Rifting, subduction and collision as claims about the Earth |
+| `tests/PlateMaterial.test.ts` | The probe resolving every region of the section |
+| `tests/createParentDragListener.test.ts` | Map, globe and probe drags in a scaled window |
+| `tests/screenSummaries.test.ts` | Summary text and announcements against model state |
 | `tests/PlateMotionModel.test.ts` | The three-state machine and the clock |
 | `tests/memory-leak.test.ts` | WeakRef + `forceGC` dispose regression |
 

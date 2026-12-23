@@ -222,8 +222,8 @@
       "modeDensity": "la masse volumique",
       "modeTemperature": "la température",
       "modeBoth": "la masse volumique et la température à la fois",
-      "extentCrust": "à la base de la croûte",
-      "extentLithosphere": "à la base de la lithosphère",
+      "extentCrust": "à {{depth}} kilomètres sous le niveau de la mer, au-delà de la base de la croûte",
+      "extentLithosphere": "à {{depth}} kilomètres sous le niveau de la mer, au-delà de la base de la lithosphère",
       "extentEarth": "au centre de la Terre",
       "responses": {
         "crustAdjustedPattern": "Bloc central mis à jour : {{crust}} {{elevation}}"
@@ -251,8 +251,10 @@
       "controls": {
         "crustPiece": "Croûte {{name}}",
         "crustPieceHelp": "Appuyez pour prendre cette croûte, puis appuyez sur une zone de dépôt pour la placer de ce côté. Elle peut aussi être glissée directement dans une zone.",
-        "leftDropZone": "Zone de dépôt gauche",
-        "rightDropZone": "Zone de dépôt droite",
+        "leftDropZoneEmpty": "Zone de dépôt gauche, vide",
+        "rightDropZoneEmpty": "Zone de dépôt droite, vide",
+        "leftDropZoneFilled": "Zone de dépôt gauche, croûte {{name}}",
+        "rightDropZoneFilled": "Zone de dépôt droite, croûte {{name}}",
         "boundaryType": "Type de limite",
         "boundaryTypeHelp": "Choisissez si les deux plaques convergent ou divergent. Seules les limites que ces deux plaques peuvent réellement former sont proposées.",
         "rewind": "Rembobiner",
@@ -274,10 +276,17 @@
         "leftDropZoneHelp": "Appuyez pour déposer à gauche la croûte sélectionnée, ou pour retirer la plaque déjà présente.",
         "rightDropZoneHelp": "Appuyez pour déposer à droite la croûte sélectionnée, ou pour retirer la plaque déjà présente."
       },
-      "modeAutomatic": "L'horloge avance seule.",
+      "modeAutomatic": "Le mouvement est automatique.",
+      "modeAutomaticRunning": "Le mouvement est automatique et l'horloge tourne.",
+      "modeAutomaticPaused": "Le mouvement est automatique et l'horloge est en pause. Appuyez sur Lecture pour la lancer.",
       "modeManual": "Le temps n'avance que lorsqu'une poignée de plaque est déplacée.",
       "responses": {
-        "boundaryUpdatedPattern": "Limite mise à jour : {{plates}} {{motion}}"
+        "boundaryUpdatedPattern": "Limite mise à jour : {{plates}} {{motion}}",
+        "piecePickedUp": "Croûte {{name}} prise. Appuyez sur une zone de dépôt pour la placer.",
+        "piecePutDown": "Croûte {{name}} reposée.",
+        "piecePlaced": "Croûte {{name}} placée à {{side}}. {{next}}",
+        "zoneCleared": "Zone de dépôt de {{side}} vidée. {{next}}",
+        "newCrust": "Les deux plaques sont retirées et l'horloge est remise à zéro. {{next}}"
       }
     },
     "blockView": {
@@ -286,9 +295,18 @@
       "verticalExaggeration": "Exagération verticale",
       "verticalExaggerationHelp": "Étirez le bloc verticalement. À un, les profondeurs et les distances à travers le bloc sont dessinées à la même échelle.",
       "ruler": "Règle",
-      "rulerHelp": "Faites glisser la règle sur la coupe pour mesurer l'épaisseur d'une couche ou la profondeur d'un élément. Utilisez les touches fléchées pour la déplacer.",
+      "rulerHelp": "Faites glisser la règle sur la coupe pour y mesurer des distances, ou redressez-la pour mesurer l'épaisseur d'une couche ou la profondeur d'un élément. Utilisez les touches fléchées pour la déplacer.",
       "viewBlock": "La coupe est dessinée comme un bloc de Terre en trois dimensions à {{exaggeration}}.",
-      "viewFlat": "La coupe est dessinée à plat."
+      "viewFlat": "La coupe est dessinée à plat.",
+      "rulerTurn": "Tourner la règle",
+      "rulerTurnHelp": "Alternez entre la règle couchée le long de la coupe et la règle verticale. À la verticale, elle se lit vers le bas depuis son sommet.",
+      "aboveSeaLevel": "{{value}} km au-dessus du niveau de la mer",
+      "belowSeaLevel": "{{value}} km sous le niveau de la mer",
+      "leftOfCentre": "{{value}} km à gauche du centre",
+      "rightOfCentre": "{{value}} km à droite du centre",
+      "rulerFlat": "La règle est couchée le long de la coupe, son zéro à {{elevation}} et {{distance}}.",
+      "rulerUpright": "La règle est verticale, son zéro en haut, à {{elevation}} et {{distance}}.",
+      "probeReading": "La sonde est à {{elevation}} et {{distance}}. Elle indique {{temperature}} degrés Celsius et {{density}} kilogrammes par mètre cube."
     }
   },
   "preferences": {

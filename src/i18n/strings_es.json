@@ -222,8 +222,8 @@
       "modeDensity": "densidad",
       "modeTemperature": "temperatura",
       "modeBoth": "densidad y temperatura a la vez",
-      "extentCrust": "la base de la corteza",
-      "extentLithosphere": "la base de la litosfera",
+      "extentCrust": "{{depth}} kilómetros bajo el nivel del mar, más allá de la base de la corteza",
+      "extentLithosphere": "{{depth}} kilómetros bajo el nivel del mar, más allá de la base de la litosfera",
       "extentEarth": "el centro de la Tierra",
       "responses": {
         "crustAdjustedPattern": "Bloque central actualizado: {{crust}} {{elevation}}"
@@ -251,8 +251,10 @@
       "controls": {
         "crustPiece": "Corteza {{name}}",
         "crustPieceHelp": "Pulsa para tomar esta corteza y luego pulsa una zona de destino para colocarla en ese lado. También se puede arrastrar directamente a una zona.",
-        "leftDropZone": "Zona de colocación izquierda",
-        "rightDropZone": "Zona de colocación derecha",
+        "leftDropZoneEmpty": "Zona de colocación izquierda, vacía",
+        "rightDropZoneEmpty": "Zona de colocación derecha, vacía",
+        "leftDropZoneFilled": "Zona de colocación izquierda, corteza {{name}}",
+        "rightDropZoneFilled": "Zona de colocación derecha, corteza {{name}}",
         "boundaryType": "Tipo de límite",
         "boundaryTypeHelp": "Elige si las dos placas convergen o divergen. Solo están disponibles los límites que estas dos placas pueden formar realmente.",
         "rewind": "Rebobinar",
@@ -274,10 +276,17 @@
         "leftDropZoneHelp": "Pulsa para colocar a la izquierda la corteza que has tomado, o para retirar la placa que ya está ahí.",
         "rightDropZoneHelp": "Pulsa para colocar a la derecha la corteza que has tomado, o para retirar la placa que ya está ahí."
       },
-      "modeAutomatic": "El reloj avanza solo.",
+      "modeAutomatic": "El movimiento es automático.",
+      "modeAutomaticRunning": "El movimiento es automático y el reloj está en marcha.",
+      "modeAutomaticPaused": "El movimiento es automático y el reloj está en pausa. Pulsa Reproducir para ponerlo en marcha.",
       "modeManual": "El tiempo solo avanza cuando se mueve un tirador de placa.",
       "responses": {
-        "boundaryUpdatedPattern": "Límite actualizado: {{plates}} {{motion}}"
+        "boundaryUpdatedPattern": "Límite actualizado: {{plates}} {{motion}}",
+        "piecePickedUp": "Corteza {{name}} tomada. Pulsa una zona de colocación para ponerla ahí.",
+        "piecePutDown": "Corteza {{name}} devuelta.",
+        "piecePlaced": "Corteza {{name}} colocada a la {{side}}. {{next}}",
+        "zoneCleared": "Zona de colocación de la {{side}} vaciada. {{next}}",
+        "newCrust": "Se han quitado ambas placas y el reloj ha vuelto a cero. {{next}}"
       }
     },
     "blockView": {
@@ -286,9 +295,18 @@
       "verticalExaggeration": "Exageración vertical",
       "verticalExaggerationHelp": "Estire el bloque verticalmente. En uno, las profundidades y las distancias a lo largo del bloque se dibujan a la misma escala.",
       "ruler": "Regla",
-      "rulerHelp": "Arrastre la regla sobre la sección para medir el grosor de una capa o la profundidad de algo. Use las teclas de flecha para moverla.",
+      "rulerHelp": "Arrastre la regla sobre la sección para medir distancias a lo largo de ella, o póngala vertical para medir el grosor de una capa o la profundidad de algo. Use las teclas de flecha para moverla.",
       "viewBlock": "La sección se dibuja como un bloque tridimensional de la Tierra a {{exaggeration}}.",
-      "viewFlat": "La sección se dibuja plana."
+      "viewFlat": "La sección se dibuja plana.",
+      "rulerTurn": "Girar la regla",
+      "rulerTurnHelp": "Cambie la regla entre tendida a lo largo de la sección y vertical. En vertical, se lee hacia abajo desde su extremo superior.",
+      "aboveSeaLevel": "{{value}} km sobre el nivel del mar",
+      "belowSeaLevel": "{{value}} km bajo el nivel del mar",
+      "leftOfCentre": "{{value}} km a la izquierda del centro",
+      "rightOfCentre": "{{value}} km a la derecha del centro",
+      "rulerFlat": "La regla está tendida a lo largo de la sección, con su cero a {{elevation}} y {{distance}}.",
+      "rulerUpright": "La regla está vertical, con su cero arriba, a {{elevation}} y {{distance}}.",
+      "probeReading": "La sonda está a {{elevation}} y {{distance}}. Indica {{temperature}} grados Celsius y {{density}} kilogramos por metro cúbico."
     }
   },
   "preferences": {

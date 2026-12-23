@@ -19,11 +19,12 @@
 import { Multilink, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { roundSymmetric } from "scenerystack/dot";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { Node, type NodeOptions, Text } from "scenerystack/scenery";
+import { Node, type NodeOptions } from "scenerystack/scenery";
 import { ArrowNode, PhetFont } from "scenerystack/scenery-phet";
 import { PLATES } from "../../common/data/generated/plateData.js";
 import type { EarthProjection } from "../../common/EarthProjection.js";
 import { PlateReconstruction } from "../../common/PlateReconstruction.js";
+import { HaloText } from "../../common/view/HaloText.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { VELOCITY_VECTOR_SCALE } from "../../PlateTectonicsConstants.js";
@@ -140,21 +141,10 @@ export class PlateOverlayNode extends Node {
   }
 }
 
-/**
- * Text with a heavy stroke of the halo colour drawn behind it, so plate names stay
- * readable over both dark ocean and pale continents in the relief raster.
- */
+/** A plate name or speed, readable over both dark ocean and pale continents in the relief raster. */
 function createHaloText(text: string | TReadOnlyProperty<string>, size: number, bold: boolean): Node {
-  const font = new PhetFont({ size, weight: bold ? "bold" : "normal" });
-  const halo = new Text(text, {
-    font,
-    stroke: PlateTectonicsColors.labelHaloColorProperty,
-    lineWidth: 3,
-    opacity: 0.75,
-  });
-  const front = new Text(text, {
-    font,
+  return new HaloText(text, {
+    font: new PhetFont({ size, weight: bold ? "bold" : "normal" }),
     fill: bold ? PlateTectonicsColors.plateLabelColorProperty : PlateTectonicsColors.velocityVectorColorProperty,
   });
-  return new Node({ children: [halo, front] });
 }

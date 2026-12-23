@@ -8,33 +8,33 @@
  * meter and a ruler. One probe reporting both quantities is better here for a reason
  * beyond tidiness: the point of the screen is that temperature and density are not
  * independent, and reading them at the same place at the same time is what makes that
- * legible. The ruler is dropped; the section carries its own depth and distance axes.
+ * legible.
  *
- * Draggable by pointer and by keyboard, following the same focusable-Node pattern as
- * `attachMapNavigation`. Position is model metres and lives in the model; the transform
+ * The reading is also a paragraph in the accessible description, and is announced whenever
+ * the probe is put down.
+ *
+ * Draggable by pointer and by keyboard. Position is model metres and lives in the model; the transform
  * between model and view is supplied by the owning screen, so the probe stays correct
  * across a zoom change without knowing anything about zoom.
  */
 
 import { DerivedProperty, type Property, type TReadOnlyProperty } from "scenerystack/axon";
-import type { Bounds2, Vector2 } from "scenerystack/dot";
-import { roundSymmetric } from "scenerystack/dot";
+import { type Bounds2, roundSymmetric, Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { StringUtils } from "scenerystack/phetcommon";
-import { Circle, DragListener, KeyboardListener, Node, type NodeOptions, Path, Text, VBox } from "scenerystack/scenery";
+import { Circle, KeyboardDragListener, Node, type NodeOptions, Path, Text, VBox } from "scenerystack/scenery";
 import { StringManager } from "../../i18n/StringManager.js";
 import PlateTectonicsColors from "../../PlateTectonicsColors.js";
 import { PANEL_CORNER_RADIUS } from "../../PlateTectonicsConstants.js";
+import { createParentDragListener } from "../createParentDragListener.js";
 import { PlateTectonicsPanel } from "../PlateTectonicsPanel.js";
-import { FONTS, MARGINS, SPACING } from "../PlateTectonicsViewConstants.js";
+import { FONTS, KEYBOARD_DRAG_OPTIONS, MARGINS, SPACING } from "../PlateTectonicsViewConstants.js";
+import { describeSectionPoint, sectionPointDependencies } from "./sectionPointDescription.js";
 
 const READOUT_FONT = FONTS.CAPTION;
 
 /** Radius of the probe's tip, view pixels. */
 const TIP_RADIUS = 5;
-
-/** View pixels the probe moves per arrow-key press. */
-const KEYBOARD_STEP_PIXELS = 8;
 
 export type EarthProbeNodeOptions = {
   /** Model metres → view pixels, supplied by the owning screen's scale. */
@@ -146,6 +146,21 @@ export class EarthProbeNode extends Node {
 
     this.children = [readout, crosshair, tip];
 
+    // The same reading in words, with where it was taken.
+    const readingPattern = StringManager.getInstance().getBlockViewA11yStrings().probeReadingStringProperty;
+    const reading = DerivedProperty.deriveAny(
+      [positionProperty, readingPattern, ...sectionPointDependencies(), ...readoutDependencies],
+      () => {
+        const { x, y } = positionProperty.value;
+        return StringUtils.fillIn(readingPattern.value, {
+          ...describeSectionPoint(positionProperty.value),
+          temperature: roundSymmetric(temperatureAt(x, y) - 273.15).toString(),
+          density: roundSymmetric(densityAt(x, y)).toString(),
+        });
+      },
+    );
+    this.accessibleParagraph = reading;
+
     // ── Follow the model position ─────────────────────────────────────────────
     const followPosition = (position: Vector2): void => {
       const view = modelToView(position.x, position.y);
@@ -164,48 +179,30 @@ export class EarthProbeNode extends Node {
     this.refreshPosition = () => followPosition(positionProperty.value);
 
     // ── Dragging, by pointer and by keyboard ──────────────────────────────────
+    const viewPosition = (): Vector2 => modelToView(positionProperty.value.x, positionProperty.value.y);
     const moveToView = (viewPoint: Vector2): void => {
       const clamped = dragBounds.closestPointTo(viewPoint);
       positionProperty.value = viewToModel(clamped.x, clamped.y);
     };
-    const nudge = (dx: number, dy: number): void => {
-      const current = modelToView(positionProperty.value.x, positionProperty.value.y);
-      moveToView(current.plusXY(dx, dy));
-    };
 
-    let lastPoint: Vector2 | null = null;
-    const dragListener = new DragListener({
-      start: (event) => {
-        lastPoint = event.pointer.point.copy();
+    // Described once the probe has come to rest, not at every step on the way.
+    const announceReading = (): void => this.addAccessibleObjectResponse(reading.value);
+
+    // Carried by its offset from the pointer, so the tip keeps its place under the hand.
+    let grabOffset = Vector2.ZERO;
+    const dragListener = createParentDragListener(this, {
+      start: (point) => {
+        grabOffset = viewPosition().minus(point);
       },
-      drag: (event) => {
-        if (!lastPoint) {
-          return;
-        }
-        const point = event.pointer.point;
-        nudge(point.x - lastPoint.x, point.y - lastPoint.y);
-        lastPoint = point.copy();
-      },
-      end: () => {
-        lastPoint = null;
-      },
+      drag: (point) => moveToView(point.plus(grabOffset)),
+      end: announceReading,
     });
     this.addInputListener(dragListener);
 
-    const keyboardListener = new KeyboardListener({
-      keys: ["arrowLeft", "arrowRight", "arrowUp", "arrowDown"],
-      fireOnHold: true,
-      fire: (_event, keysPressed) => {
-        if (keysPressed === "arrowLeft") {
-          nudge(-KEYBOARD_STEP_PIXELS, 0);
-        } else if (keysPressed === "arrowRight") {
-          nudge(KEYBOARD_STEP_PIXELS, 0);
-        } else if (keysPressed === "arrowUp") {
-          nudge(0, -KEYBOARD_STEP_PIXELS);
-        } else if (keysPressed === "arrowDown") {
-          nudge(0, KEYBOARD_STEP_PIXELS);
-        }
-      },
+    const keyboardListener = new KeyboardDragListener({
+      ...KEYBOARD_DRAG_OPTIONS,
+      drag: (_event, listener) => moveToView(viewPosition().plus(listener.modelDelta)),
+      end: announceReading,
     });
     this.addInputListener(keyboardListener);
 
@@ -215,6 +212,7 @@ export class EarthProbeNode extends Node {
       this.removeInputListener(dragListener);
       keyboardListener.dispose();
       dragListener.dispose();
+      reading.dispose();
       density.property.dispose();
       temperature.property.dispose();
     });

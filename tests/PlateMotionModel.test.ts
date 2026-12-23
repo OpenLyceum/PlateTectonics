@@ -153,6 +153,56 @@ describe("PlateMotionModel clock", () => {
   });
 });
 
+describe("PlateMotionModel starting the clock", () => {
+  function chosen(manual: boolean): PlateMotionModel {
+    const model = new PlateMotionModel();
+    model.isManualModeProperty.value = manual;
+    model.setPlate("left", "continental");
+    model.setPlate("right", "oldOceanic");
+    model.motionTypeProperty.value = "convergent";
+    return model;
+  }
+
+  it("runs on its own once a motion is chosen in automatic mode", () => {
+    const model = chosen(false);
+    model.step(3);
+    expect(model.timeMillionsOfYearsProperty.value).toBeGreaterThan(0);
+  });
+
+  it("leaves the clock alone in manual mode", () => {
+    expect(chosen(true).timer.isPlayingProperty.value).toBe(false);
+  });
+});
+
+describe("PlateMotionModel edits", () => {
+  it("reports each step of building a boundary once, with the state already settled", () => {
+    const model = new PlateMotionModel();
+    const edits: string[] = [];
+    model.boundaryEditedEmitter.addListener((edit) => {
+      edits.push(`${edit.type} ${model.leftPlateTypeProperty.value} ${model.rightPlateTypeProperty.value}`);
+    });
+
+    model.togglePiece("continental");
+    model.togglePiece("continental");
+    model.pickUpPiece("continental");
+    model.activateZone("left");
+    model.activateZone("left");
+    model.setPlate("left", "continental");
+    model.setPlate("right", "continental");
+    model.motionTypeProperty.value = "divergent";
+    model.newCrust();
+
+    expect(edits).toEqual([
+      "pickedUp null null",
+      "putDown null null",
+      "pickedUp null null",
+      "placed continental null",
+      "cleared null null",
+      "newCrust null null",
+    ]);
+  });
+});
+
 describe("PlateMotionModel reset", () => {
   it("clears the boundary and every view setting", () => {
     const model = running();

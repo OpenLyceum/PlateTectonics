@@ -18,8 +18,9 @@ import { Utterance } from "scenerystack/utterance-queue";
 import { createSectionViewDescription } from "../../common/view/sectionViewDescription.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { BoundaryBehavior, Side } from "../model/BoundaryRules.js";
-import type { PlateMotionModel } from "../model/PlateMotionModel.js";
+import type { BoundaryEdit, PlateMotionModel } from "../model/PlateMotionModel.js";
 import type { PlateType } from "../model/PlateType.js";
+import { plateNameProperty } from "./plateNameProperty.js";
 
 export class PlateMotionScreenSummaryContent extends ScreenSummaryContent {
   public constructor(model: PlateMotionModel) {
@@ -124,9 +125,38 @@ export class PlateMotionScreenSummaryContent extends ScreenSummaryContent {
 
     // Which mode is on decides what everything else on the screen does, so it is part of
     // the live description rather than something a reader has to go and check.
+    // In automatic mode that includes whether the clock is actually running: Rewind and the
+    // pause button both stop it, and a boundary that is standing still looks the same as one
+    // that has yet to do anything.
     const modeDetailsProperty = new DerivedStringProperty(
-      [model.isManualModeProperty, a11y.modeAutomaticStringProperty, a11y.modeManualStringProperty],
-      (manual: boolean, automatic: string, manualText: string) => (manual ? manualText : automatic),
+      [
+        model.isManualModeProperty,
+        model.animationStartedProperty,
+        model.isFinishedProperty,
+        model.timer.isPlayingProperty,
+        a11y.modeAutomaticStringProperty,
+        a11y.modeAutomaticRunningStringProperty,
+        a11y.modeAutomaticPausedStringProperty,
+        a11y.modeManualStringProperty,
+      ],
+      (
+        manual: boolean,
+        started: boolean,
+        finished: boolean,
+        playing: boolean,
+        automatic: string,
+        running: string,
+        paused: string,
+        manualText: string,
+      ) => {
+        if (manual) {
+          return manualText;
+        }
+        if (!started || finished) {
+          return automatic;
+        }
+        return playing ? running : paused;
+      },
     );
 
     const viewDetails = createSectionViewDescription(model.sectionView);
@@ -158,7 +188,12 @@ export class PlateMotionScreenSummaryContent extends ScreenSummaryContent {
     });
 
     const boundaryUtterance = new Utterance();
-    const onBehaviorChange = (): void => {
+    const onBehaviorChange = (behavior: BoundaryBehavior | null): void => {
+      // Going back to no boundary is New Crust or Reset All, part-way through clearing
+      // everything. The edit below describes it once that is finished.
+      if (behavior === null) {
+        return;
+      }
       boundaryUtterance.alert = StringUtils.fillIn(a11y.responses.boundaryUpdatedPatternStringProperty.value, {
         plates: platesProperty.value,
         motion: motionDetailsProperty.value,
@@ -166,6 +201,26 @@ export class PlateMotionScreenSummaryContent extends ScreenSummaryContent {
       this.addAccessibleContextResponse(boundaryUtterance);
     };
     model.behaviorProperty.lazyLink(onBehaviorChange);
+
+    // Each step of putting the boundary together: what it did, then what is on the two sides
+    // as a result, or what is still to be chosen once both are down.
+    const editUtterance = new Utterance();
+    const onBoundaryEdit = (edit: BoundaryEdit): void => {
+      const next = model.hasBothPlatesProperty.value ? a11y.motionNoneStringProperty.value : platesProperty.value;
+      const name = "plate" in edit ? plateNameProperty(edit.plate).value : "";
+      const side =
+        "side" in edit ? (edit.side === "left" ? a11y.sideLeftStringProperty : a11y.sideRightStringProperty).value : "";
+      const pattern = {
+        pickedUp: a11y.responses.piecePickedUpStringProperty,
+        putDown: a11y.responses.piecePutDownStringProperty,
+        placed: a11y.responses.piecePlacedStringProperty,
+        cleared: a11y.responses.zoneClearedStringProperty,
+        newCrust: a11y.responses.newCrustStringProperty,
+      }[edit.type];
+      editUtterance.alert = StringUtils.fillIn(pattern.value, { name, side, next });
+      this.addAccessibleContextResponse(editUtterance);
+    };
+    model.boundaryEditedEmitter.addListener(onBoundaryEdit);
 
     const finishedUtterance = new Utterance();
     const onFinishedChange = (finished: boolean): void => {
@@ -179,6 +234,9 @@ export class PlateMotionScreenSummaryContent extends ScreenSummaryContent {
     this.disposeEmitter.addListener(() => {
       model.behaviorProperty.unlink(onBehaviorChange);
       model.isFinishedProperty.unlink(onFinishedChange);
+      if (model.boundaryEditedEmitter.hasListener(onBoundaryEdit)) {
+        model.boundaryEditedEmitter.removeListener(onBoundaryEdit);
+      }
       currentDetailsProperty.dispose();
       viewDetails.dispose();
       modeDetailsProperty.dispose();
